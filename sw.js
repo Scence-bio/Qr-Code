@@ -1,5 +1,5 @@
 /* The page works without internet after the first visit. */
-const CACHE = 'qrstudio-v20';
+const CACHE = 'qrstudio-v21';
 const PAGE = [
   './', 'index.html', 'css/app.css', 'js/texts.js', 'js/qr.js', 'js/app.js', 'manifest.webmanifest',
   'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',
@@ -38,13 +38,14 @@ self.addEventListener('activate', (event) => {
   })());
 });
 
-/* Own files: the newest from the server, or the kept copy when it does not answer in time. */
+/* Own files: the newest from the server, or the kept copy when it does not answer in time.
+   A redirect goes to the browser as it is, so that a new address of the page is followed. */
 async function newest(request) {
   const cache = await caches.open(CACHE);
   const kept = await cache.match(request, { ignoreSearch: true }) || (request.mode === 'navigate' ? await cache.match('index.html') : undefined);
   const online = fetch(request, { cache: 'no-cache' }).then((response) => {
     if (response.ok) cache.put(request, response.clone());
-    return response.ok || !kept ? response : kept;
+    return response.ok || response.type === 'opaqueredirect' || !kept ? response : kept;
   });
   if (!kept) return online;
   return Promise.race([online.catch(() => kept), new Promise((done) => setTimeout(done, 3500, kept))]);
