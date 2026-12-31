@@ -1,2545 +1,351 @@
-<!DOCTYPE html>
-<html lang="ku" dir="rtl">
+<!doctype html>
+<html lang="ckb" dir="rtl" data-theme="dark">
 <head>
-<meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5, viewport-fit=cover, interactive-widget=resizes-content"/>
-<meta name="theme-color" content="#0f766e" media="(prefers-color-scheme: light)"/>
-<meta name="theme-color" content="#0b1220" media="(prefers-color-scheme: dark)"/>
-<meta name="color-scheme" content="light dark"/>
-<meta name="description" content="QR Studio - پڕۆفیشناڵترین دروستکەری QR کۆد"/>
-<meta name="mobile-web-app-capable" content="yes"/>
-<meta name="apple-mobile-web-app-capable" content="yes"/>
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
-<meta name="apple-mobile-web-app-title" content="QR Studio"/>
-<meta name="format-detection" content="telephone=no"/>
-<meta name="HandheldFriendly" content="true"/>
-<link rel="manifest" href="manifest.webmanifest"/>
-<link rel="icon" href="icons/icon-192.png" type="image/png"/>
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png"/>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>QR Studio Pro</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/vue/3.4.21/vue.global.prod.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jsqr/1.4.0/jsQR.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@300;400;600;700;800;900&display=swap" rel="stylesheet"/>
-<style>
-:root{
-  --bg:#f3f4f6;
-  --bg2:#ffffff;
-  --surface:#ffffff;
-  --surface2:#eef0f3;
-  --border:#d5dae3;
-  --border2:#e5e8ee;
-  --primary:#0f766e;
-  --primary2:#0d9488;
-  --accent:#0e7490;
-  --accent2:#155e75;
-  --warn:#b45309;
-  --danger:#b91c1c;
-  --ok:#047857;
-  --text:#12151a;
-  --text2:#1f2937;
-  --muted:#5b6575;
-  --radius:12px;
-  --radius-sm:8px;
-  --shadow:0 1px 2px rgba(18,21,26,.06), 0 8px 24px rgba(18,21,26,.06);
-  --gutter:12px;
-  --dock-h:0px;
-  --safe-top:env(safe-area-inset-top, 0px);
-  --safe-right:env(safe-area-inset-right, 0px);
-  --safe-bottom:env(safe-area-inset-bottom, 0px);
-  --safe-left:env(safe-area-inset-left, 0px);
-  --app-h:100dvh;
-}
-@supports not (height: 100dvh){
-  :root{ --app-h:100vh; }
-}
-*{box-sizing:border-box;margin:0;padding:0}
-html{
-  scroll-behavior:smooth;
-  direction:rtl;
-  -webkit-text-size-adjust:100%;
-  text-size-adjust:100%;
-  width:100%;
-  overflow-x:clip;
-}
-body{
-  font-family:'Noto Kufi Arabic',sans-serif;
-  direction:rtl;
-  text-align:start;
-  background:
-    radial-gradient(1200px 500px at 100% -10%, rgba(15,118,110,.08), transparent 55%),
-    radial-gradient(900px 420px at -10% 110%, rgba(14,116,144,.07), transparent 50%),
-    var(--bg);
-  color:var(--text);
-  min-height:var(--app-h);
-  overflow-x:clip;
-  overscroll-behavior-y:contain;
-  -webkit-font-smoothing:antialiased;
-}
-html.standalone body{
-  /* پڕکردنەوەی لێواری ئایفۆن/ئەندرۆید لە دۆخی ئەپ */
-  background-attachment:scroll;
-}
-::selection{background:rgba(15,118,110,.22)}
-:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
-
-.wrap{
-  position:relative;z-index:10;min-height:var(--app-h);width:100%;max-width:1100px;margin:0 auto;
-  padding-top:calc(var(--gutter) + var(--safe-top));
-  padding-bottom:calc(var(--gutter) + var(--safe-bottom) + var(--dock-h));
-  padding-left:calc(var(--gutter) + var(--safe-left));
-  padding-right:calc(var(--gutter) + var(--safe-right));
-}
-.ltr{direction:ltr;text-align:left;unicode-bidi:isolate}
-
-button,a,.chip,.tab,.frame-opt,.scheme-opt,.logo-drop,.share-btn,.theme-switch{
-  -webkit-tap-highlight-color:transparent;
-  touch-action:manipulation;
-}
-
-.panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow)}
-.panel-soft{background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius-sm)}
-
-.header{
-  display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;
-  margin-bottom:12px;padding:12px 14px;gap:8px;width:100%;
-}
-.header-brand{text-align:center;min-width:0}
-.logo-text{font-size:clamp(1.05rem,3.6vw,1.85rem);font-weight:800;color:var(--text);letter-spacing:-.02em;line-height:1.2;overflow-wrap:anywhere}
-.logo-badge{display:inline-block;margin-inline-start:6px;background:var(--primary);color:#fff;font-size:.62rem;font-weight:700;padding:2px 7px;border-radius:6px;vertical-align:super;letter-spacing:.04em}
-.logo-sub{font-size:.72rem;color:var(--muted);margin-top:3px;font-weight:600}
-.theme-label{font-size:.7rem;font-weight:700;color:var(--muted);white-space:nowrap}
-
-.theme-switch{width:48px;height:30px;border-radius:999px;cursor:pointer;position:relative;border:1px solid var(--border);background:var(--surface2);flex-shrink:0}
-.theme-knob{position:absolute;top:3px;width:22px;height:22px;border-radius:50%;background:var(--primary);transition:inset-inline-start .2s ease;box-shadow:0 1px 2px rgba(0,0,0,.2)}
-
-.stats-bar{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:12px;max-width:420px}
-.stat-card{padding:12px 10px;text-align:center}
-.stat-num{font-size:1.35rem;font-weight:800;color:var(--text);line-height:1;font-variant-numeric:tabular-nums}
-.stat-lbl{font-size:.72rem;font-weight:600;color:var(--muted);margin-top:4px}
-
-.main-grid{display:grid;gap:14px}
-@media(min-width:800px){.main-grid{grid-template-columns:1fr 1fr;gap:16px}}
-
-.tabs{
-  display:flex;flex-wrap:nowrap;gap:6px;margin-bottom:14px;padding:6px;
-  border-radius:var(--radius-sm);background:var(--surface2);border:1px solid var(--border2);
-  overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;scroll-snap-type:x proximity;
-  overscroll-behavior-x:contain;
-}
-.tabs::-webkit-scrollbar{display:none}
-.tab{
-  padding:10px 14px;min-height:44px;border-radius:9px;font-size:.8rem;font-weight:700;cursor:pointer;
-  border:1px solid transparent;background:transparent;color:var(--muted);font-family:inherit;
-  transition:background .15s,color .15s,border-color .15s;white-space:nowrap;flex:0 0 auto;scroll-snap-align:start;
-}
-.tab.on{background:var(--primary);color:#fff;border-color:var(--primary)}
-.tab:not(.on):hover{color:var(--text);background:rgba(15,118,110,.08);border-color:rgba(15,118,110,.18)}
-
-.lbl{display:block;font-size:.74rem;font-weight:700;color:var(--muted);margin-bottom:5px}
-.inp{
-  background:var(--bg2);border:1px solid var(--border);color:var(--text);border-radius:var(--radius-sm);
-  padding:12px 14px;font-size:16px;font-family:inherit;width:100%;transition:border-color .15s,box-shadow .15s;
-  min-height:48px;
-}
-.inp:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(15,118,110,.15)}
-.inp::placeholder{color:#8b93a3}
-.inp option{background:var(--bg2);color:var(--text)}
-textarea.inp{resize:vertical;min-height:96px;line-height:1.5}
-
-.btn{
-  font-family:inherit;font-weight:700;border:1px solid transparent;cursor:pointer;border-radius:var(--radius-sm);
-  transition:background .15s,transform .15s,box-shadow .15s,border-color .15s;font-size:.86rem;
-  display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;
-}
-.btn-p{background:var(--primary);color:#fff;padding:13px 16px}
-.btn-p:hover:not(:disabled){background:var(--primary2)}
-.btn-p:disabled{opacity:.45;cursor:not-allowed}
-.btn-g{background:var(--ok);color:#fff;padding:12px 14px}
-.btn-g:hover{filter:brightness(1.05)}
-.btn-r{background:#9f1239;color:#fff;padding:12px 14px}
-.btn-c{background:var(--accent);color:#fff;padding:12px 14px}
-.btn-o{background:var(--warn);color:#fff;padding:12px 14px}
-.btn-sm{padding:8px 12px;font-size:.74rem;border-radius:7px;min-height:40px}
-.btn-ghost{background:transparent;border-color:var(--border);color:var(--text2);padding:10px 12px}
-.btn-ghost:hover{background:var(--surface2)}
-
-input[type=range]{-webkit-appearance:none;width:100%;height:8px;border-radius:999px;background:var(--border);cursor:pointer;outline:none;margin:10px 0}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:var(--primary);cursor:pointer;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.2)}
-
-input[type=color]{-webkit-appearance:none;width:48px;height:48px;border:1px solid var(--border);border-radius:12px;cursor:pointer;padding:3px;background:var(--bg2)}
-
-.qr-border{padding:1px;border-radius:var(--radius);background:var(--border)}
-.qr-inner{background:var(--bg2);border-radius:calc(var(--radius) - 1px);min-height:260px;display:flex;align-items:center;justify-content:center;padding:20px;flex-direction:column;gap:12px}
-.qr-ph{text-align:center;color:var(--muted)}
-.qr-ph-icon{font-size:2.4rem;opacity:.45}
-
-.spin{width:34px;height:34px;border:2px solid var(--border);border-top-color:var(--primary);border-radius:50%;animation:rot .7s linear infinite}
-@keyframes rot{to{transform:rotate(360deg)}}
-
-.fr-none{padding:8px;background:transparent;border-radius:8px;border:1px dashed var(--border)}
-.fr-modern{padding:14px;background:#fff;border-radius:12px;box-shadow:0 10px 28px rgba(0,0,0,.12)}
-.fr-elegant{padding:14px;background:#fff;border-radius:10px;border:2px solid var(--primary)}
-.fr-classic{padding:14px;background:#fff;border:6px solid #1f2937;border-radius:4px}
-.fr-rounded{padding:18px;background:var(--primary);border-radius:28px}
-.fr-shadow{padding:14px;background:#fff;border-radius:12px;box-shadow:0 18px 40px rgba(0,0,0,.22)}
-.fr-gold{padding:16px;background:#f8e7b0;border-radius:12px;border:2px solid #b45309}
-.fr-neon{padding:15px;background:#0b1220;border-radius:12px;border:1.5px solid #67e8f9;box-shadow:0 0 0 1px rgba(103,232,249,.15),0 8px 24px rgba(6,182,212,.18)}
-.fr-gradient{padding:18px;background:linear-gradient(135deg,#99f6e4,#a5f3fc 45%,#c4b5fd);border-radius:16px}
-.fr-cosmic{padding:18px;background:#111827;border-radius:14px;border:1px solid #475569;box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
-.fr-rose{padding:16px;background:#fff1f2;border-radius:14px;border:1.5px solid #fda4af}
-.fr-paper{padding:16px;background:#faf7f2;border-radius:6px;border:1px solid #e7e0d5;box-shadow:0 1px 0 #fff inset,0 8px 20px rgba(28,25,23,.08)}
-.fr-soft{padding:16px;background:#ecfdf5;border-radius:18px;border:1px solid #a7f3d0}
-.fr-polaroid{padding:12px 12px 28px;background:#fff;border-radius:4px;box-shadow:0 12px 28px rgba(0,0,0,.16);border:1px solid #e5e7eb}
-.fr-ticket{padding:14px;background:#fffbeb;border-radius:10px;border:1.5px dashed #d97706;box-shadow:0 8px 20px rgba(180,83,9,.12)}
-.fr-glass{padding:16px;background:linear-gradient(145deg,rgba(255,255,255,.72),rgba(204,251,241,.55));border-radius:18px;border:1px solid rgba(15,118,110,.28);backdrop-filter:blur(6px);box-shadow:0 10px 28px rgba(15,118,110,.12)}
-.fr-marble{padding:16px;background:linear-gradient(135deg,#f8fafc 0%,#e2e8f0 35%,#f1f5f9 60%,#cbd5e1 100%);border-radius:14px;border:1px solid #94a3b8;box-shadow:inset 0 1px 0 rgba(255,255,255,.7)}
-.fr-film{padding:14px 18px;background:#111827;border-radius:6px;border:3px solid #0f172a;box-shadow:inset 0 0 0 2px #334155;position:relative}
-.fr-film::before,.fr-film::after{content:'';position:absolute;top:6px;bottom:6px;width:7px;background:repeating-linear-gradient(#111827 0 5px,#f8fafc 5px 9px);opacity:.9}
-.fr-film::before{left:4px}.fr-film::after{right:4px}
-.fr-badge{padding:18px;background:radial-gradient(circle at 35% 30%,#ccfbf1,#0f766e 70%);border-radius:50%;border:3px solid #134e4a;box-shadow:0 10px 24px rgba(15,118,110,.28)}
-.fr-corner{
-  padding:16px;background:#fff;border-radius:8px;position:relative;
-  background-image:
-    linear-gradient(var(--primary),var(--primary)),linear-gradient(var(--primary),var(--primary)),
-    linear-gradient(var(--primary),var(--primary)),linear-gradient(var(--primary),var(--primary)),
-    linear-gradient(var(--primary),var(--primary)),linear-gradient(var(--primary),var(--primary)),
-    linear-gradient(var(--primary),var(--primary)),linear-gradient(var(--primary),var(--primary));
-  background-repeat:no-repeat;
-  background-size:14px 2.5px,2.5px 14px,14px 2.5px,2.5px 14px,14px 2.5px,2.5px 14px,14px 2.5px,2.5px 14px;
-  background-position:6px 6px,6px 6px,calc(100% - 6px) 6px,calc(100% - 6px) 6px,6px calc(100% - 6px),6px calc(100% - 6px),calc(100% - 6px) calc(100% - 6px),calc(100% - 6px) calc(100% - 14px);
-}
-.fr-mesh{padding:16px;background:#fff;border-radius:14px;border:2px dotted #0f766e;box-shadow:0 0 0 6px rgba(15,118,110,.06)}
-.fr-ink{padding:16px;background:radial-gradient(circle at 30% 20%,#1e293b,#020617 75%);border-radius:16px;border:1px solid #334155;box-shadow:0 14px 30px rgba(2,6,23,.45)}
-.fr-aurora{padding:18px;background:linear-gradient(125deg,#042f2e,#0f766e 35%,#7c3aed 70%,#db2777);border-radius:18px;box-shadow:0 12px 28px rgba(124,58,237,.22)}
-.fr-stamp{padding:14px;background:#fff;border-radius:8px;border:3px dashed #be123c;box-shadow:inset 0 0 0 4px #fff,0 0 0 1px #fda4af}
-.fr-metal{padding:16px;background:linear-gradient(160deg,#f8fafc,#94a3b8 45%,#e2e8f0 70%,#64748b);border-radius:12px;border:1px solid #475569;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 10px 22px rgba(15,23,42,.18)}
-.fr-folio{padding:14px;background:#fff;border-radius:10px;border:1px solid #0f766e;box-shadow:inset 0 0 0 4px #fff,inset 0 0 0 6px #99f6e4,0 8px 20px rgba(15,118,110,.12)}
-.fr-hologram{padding:16px;background:#0b1220;border-radius:16px;border:2px solid transparent;background-image:linear-gradient(#0b1220,#0b1220),linear-gradient(120deg,#67e8f9,#a78bfa,#fb7185,#fbbf24,#67e8f9);background-origin:border-box;background-clip:padding-box,border-box;box-shadow:0 10px 28px rgba(167,139,250,.25)}
-
-.frame-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-height:320px;overflow-y:auto;padding:2px;scrollbar-gutter:stable}
-@media(min-width:420px){.frame-grid{grid-template-columns:repeat(4,1fr)}}
-.frame-opt{
-  display:flex;flex-direction:column;align-items:center;gap:6px;
-  padding:8px 6px 7px;border-radius:10px;cursor:pointer;font-family:inherit;
-  background:var(--bg2);border:1.5px solid var(--border2);color:var(--text2);
-  transition:border-color .15s,background .15s,transform .15s,box-shadow .15s;
-}
-.frame-opt:hover{border-color:rgba(15,118,110,.35);background:rgba(15,118,110,.05);transform:translateY(-1px)}
-.frame-opt.sel{border-color:var(--primary);background:rgba(15,118,110,.1);box-shadow:0 0 0 1px rgba(15,118,110,.15)}
-.frame-opt.adv .frame-name{color:var(--primary)}
-.frame-mini{width:100%;aspect-ratio:1;display:flex;align-items:center;justify-content:center;pointer-events:none;overflow:hidden}
-.frame-mini [class^="fr-"]{
-  padding:5px;width:100%;height:100%;display:flex;align-items:center;justify-content:center;box-sizing:border-box
-}
-.frame-mini .fr-polaroid{padding:4px 4px 12px}
-.frame-mini .fr-film{padding:4px 8px}
-.frame-mini .fr-badge{padding:8px}
-.frame-fake{
-  width:62%;height:62%;border-radius:2px;
-  background:
-    linear-gradient(#111 25%,transparent 25%) 0 0/40% 40%,
-    linear-gradient(#111 25%,transparent 25%) 100% 0/40% 40%,
-    linear-gradient(#111 25%,transparent 25%) 0 100%/40% 40%,
-    repeating-linear-gradient(90deg,#111 0 2px,transparent 2px 5px),
-    repeating-linear-gradient(#111 0 2px,transparent 2px 5px),
-    #fff;
-  background-repeat:no-repeat,no-repeat,no-repeat,repeat,repeat,no-repeat;
-  background-position:4% 4%,96% 4%,4% 96%,center,center,center;
-  background-size:28% 28%,28% 28%,28% 28%,100% 100%,100% 100%,100% 100%;
-}
-.fr-badge .frame-fake{border-radius:50%}
-.frame-name{font-size:.62rem;font-weight:700;line-height:1.2;text-align:center;color:inherit}
-
-.color-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.contrast-bar{margin-top:8px;padding:8px 10px;border-radius:8px;font-size:.7rem;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:8px}
-.contrast-ok{background:rgba(5,150,105,.1);border:1px solid rgba(5,150,105,.28);color:#047857}
-.contrast-bad{background:rgba(190,18,60,.08);border:1px solid rgba(190,18,60,.25);color:#9f1239}
-body.dark .contrast-ok{color:#6ee7b7;background:rgba(5,150,105,.15)}
-body.dark .contrast-bad{color:#fda4af;background:rgba(190,18,60,.15)}
-.color-pick{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 8px;border-radius:10px;background:var(--bg2);border:1px solid var(--border2)}
-.color-pick .lbl{margin:0}
-.color-hex{font-size:.62rem;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums;letter-spacing:.02em;direction:ltr}
-
-.hist-item{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--radius-sm);padding:10px 12px;display:flex;align-items:center;gap:10px;cursor:pointer;transition:border-color .15s,background .15s}
-.hist-item:hover{background:rgba(15,118,110,.06);border-color:rgba(15,118,110,.28)}
-
-.tpl-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
-.tpl-card{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--radius-sm);padding:12px;cursor:pointer;transition:border-color .15s,background .15s;text-align:center}
-.tpl-card:hover,.tpl-card.sel{border-color:var(--primary);background:rgba(15,118,110,.06)}
-.tpl-icon{font-size:1.1rem;margin-bottom:5px;color:var(--primary);font-weight:800}
-.tpl-name{font-size:.74rem;font-weight:700;color:var(--text2)}
-
-.share-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
-.share-btn{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--radius-sm);padding:10px 6px;cursor:pointer;transition:background .15s,border-color .15s;text-align:center;font-size:.95rem;display:flex;flex-direction:column;align-items:center;gap:4px;font-family:inherit;color:var(--text)}
-.share-btn:hover{background:var(--surface2);border-color:var(--border)}
-.share-btn span{font-size:.62rem;font-weight:700;color:var(--muted)}
-
-.scan-video{width:100%;border-radius:var(--radius-sm);background:#000;display:block}
-.scan-overlay{position:relative}
-.scan-overlay::after{content:'';position:absolute;inset:0;border:2px solid var(--primary);border-radius:var(--radius-sm);pointer-events:none}
-.scan-line{position:absolute;left:10%;right:10%;height:2px;background:var(--primary);animation:scanl 2s ease-in-out infinite;top:20%;z-index:5;opacity:.7}
-@keyframes scanl{0%{top:10%}100%{top:85%}}
-
-.toast{
-  position:fixed;bottom:calc(24px + env(safe-area-inset-bottom, 0px));left:50%;
-  transform:translateX(-50%) translateY(100px);background:var(--text);color:#fff;
-  padding:11px 18px;border-radius:10px;font-size:.8rem;font-weight:650;box-shadow:var(--shadow);
-  z-index:9999;transition:transform .3s ease;pointer-events:none;white-space:nowrap;
-  max-width:min(92vw, 420px);text-align:center;
-}
-.toast.show{transform:translateX(-50%) translateY(0)}
-
-.modal-ov{position:fixed;inset:0;background:rgba(18,21,26,.55);z-index:500;display:flex;align-items:center;justify-content:center;padding:18px}
-.modal-box{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:20px;max-width:460px;width:100%;max-height:90vh;overflow-y:auto;box-shadow:var(--shadow)}
-
-.fade-in{animation:fa .22s ease both}
-@keyframes fa{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
-.float-in{animation:fa .28s ease both}
-
-.pwa-banner{border-radius:var(--radius-sm);padding:11px 14px;display:flex;align-items:center;gap:11px;margin-bottom:14px;background:rgba(15,118,110,.08);border:1px solid rgba(15,118,110,.2)}
-
-.prog-bar{height:3px;border-radius:2px;background:var(--border);overflow:hidden;margin-top:6px}
-.prog-fill{height:100%;background:var(--primary);transition:width .25s;border-radius:2px}
-
-.scheme-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}
-@media(min-width:380px){.scheme-grid{grid-template-columns:repeat(3,1fr)}}
-.scheme-opt{
-  position:relative;display:flex;align-items:center;gap:8px;
-  padding:7px 8px;border-radius:9px;cursor:pointer;text-align:start;
-  background:var(--bg2);border:1.5px solid var(--border2);
-  transition:border-color .15s,background .15s,transform .15s;font-family:inherit;color:var(--text2);
-}
-.scheme-opt:hover{border-color:rgba(15,118,110,.35);background:rgba(15,118,110,.05);transform:translateY(-1px)}
-.scheme-opt.sel{border-color:var(--primary);background:rgba(15,118,110,.1);box-shadow:0 0 0 1px rgba(15,118,110,.12)}
-.scheme-swatch{
-  width:28px;height:28px;border-radius:7px;flex-shrink:0;
-  border:1px solid rgba(0,0,0,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.25);
-}
-.scheme-meta{display:flex;flex-direction:column;gap:1px;min-width:0}
-.scheme-name{font-size:.68rem;font-weight:800;color:var(--text);line-height:1.2}
-.scheme-pair{font-size:.58rem;font-weight:600;color:var(--muted);direction:ltr;letter-spacing:.01em}
-
-::-webkit-scrollbar{width:4px}
-::-webkit-scrollbar-thumb{background:rgba(91,101,117,.45);border-radius:2px}
-
-/* Dark theme (toggle) — ink, not purple */
-body.dark{
-  --bg:#121417;
-  --bg2:#1a1d24;
-  --surface:#1c1f26;
-  --surface2:#242833;
-  --border:#323846;
-  --border2:#2a2f3a;
-  --text:#eef0f3;
-  --text2:#d5dae3;
-  --muted:#9aa3b2;
-  --shadow:0 1px 2px rgba(0,0,0,.35), 0 10px 28px rgba(0,0,0,.28);
-}
-body.dark{
-  background:
-    radial-gradient(1000px 420px at 100% -10%, rgba(45,212,191,.08), transparent 55%),
-    radial-gradient(800px 380px at -10% 110%, rgba(14,116,144,.07), transparent 50%),
-    var(--bg);
-}
-body.dark .inp{background:#151821}
-body.dark .inp option{background:#151821;color:var(--text)}
-body.dark .qr-inner{background:#151821}
-body.dark .toast{background:#eef0f3;color:#121417}
-
-.sticky-preview{position:sticky;top:16px}
-.url-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
-.chip{
-  border:1px solid var(--border);background:var(--bg2);color:var(--text2);border-radius:999px;
-  padding:10px 14px;min-height:42px;font-size:.78rem;font-weight:700;cursor:pointer;font-family:inherit;
-  display:inline-flex;align-items:center;justify-content:center;
-}
-.chip:hover{border-color:var(--primary);color:var(--primary);background:rgba(15,118,110,.06)}
-.chip.on{border-color:var(--primary);background:rgba(15,118,110,.12);color:var(--primary)}
-.design-toggle{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;background:transparent;border:none;cursor:pointer;font-family:inherit;padding:8px 0;color:var(--text2);font-weight:800;font-size:.8rem;min-height:44px}
-.hint{font-size:.72rem;color:var(--muted);margin-top:6px;line-height:1.5}
-.stats-bar{grid-template-columns:repeat(2,1fr)}
-.live-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ok);margin-inline-end:6px;vertical-align:middle}
-.payload-box{margin-top:8px;padding:8px 10px;border-radius:8px;background:var(--surface2);border:1px solid var(--border2);font-size:.72rem;color:var(--muted);word-break:break-all}
-
-.logo-drop{
-  display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;
-  min-height:132px;box-sizing:border-box;border:1.5px dashed var(--border);border-radius:var(--radius-sm);
-  padding:18px;text-align:center;background:var(--bg2);cursor:pointer;transition:border-color .15s, background .15s;
-}
-.logo-drop:hover,.logo-drop.drag{border-color:var(--primary);background:rgba(15,118,110,.06)}
-.logo-drop img{width:80px;height:80px;object-fit:contain;border-radius:18px;background:transparent;padding:4px;border:1px dashed var(--border2);display:block}
-.logo-drop .title{font-size:.9rem;font-weight:800;color:var(--text);margin-top:8px}
-.logo-drop .sub{font-size:.74rem;color:var(--muted);margin-top:4px;line-height:1.45;max-width:32ch}
-
-.mobile-dock{
-  display:none;position:fixed;z-index:80;left:0;right:0;bottom:0;
-  padding:10px max(12px, var(--safe-left)) calc(10px + var(--safe-bottom)) max(12px, var(--safe-right));
-  background:rgba(255,255,255,.94);border-top:1px solid var(--border);
-  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
-  box-shadow:0 -8px 24px rgba(18,21,26,.1);
-}
-body.dark .mobile-dock{background:rgba(18,21,26,.94);border-top-color:var(--border)}
-.mobile-dock-inner{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:8px;max-width:560px;margin:0 auto;width:100%}
-.mobile-dock .btn{width:100%;font-size:.8rem;padding:12px 8px;min-height:48px}
-
-.panel-editor{padding:16px;width:100%;max-width:100%;overflow:hidden}
-.preview-anchor{scroll-margin-top:12px}
-.qr-preview-img{
-  display:block;width:min(100%, var(--qr-preview-size, 280px));
-  max-width:100%;height:auto;margin-inline:auto;
-}
-.qr-frame-wrap{max-width:100%;overflow:auto;display:flex;justify-content:center;-webkit-overflow-scrolling:touch}
-.main-grid > *{min-width:0;max-width:100%}
-img,svg,video,canvas{max-width:100%;height:auto}
-.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-.pwa-banner{flex-wrap:wrap;gap:8px}
-.modal-ov{padding:max(12px, var(--safe-top)) max(12px, var(--safe-right)) max(12px, var(--safe-bottom)) max(12px, var(--safe-left));align-items:flex-end}
-@media(min-width:520px){.modal-ov{align-items:center}}
-.modal-box{max-height:min(90dvh, 90vh);width:min(100%, 460px);margin-bottom:var(--safe-bottom)}
-
-/* —— Mobile / Android-first —— */
-@media(max-width:799px){
-  :root{ --gutter:10px; }
-  .wrap.has-dock{ --dock-h:72px; }
-  .stats-bar{display:none}
-  .logo-sub{display:none}
-  .header{padding:10px;margin-bottom:10px;gap:6px}
-  .sticky-preview{position:static}
-  .main-grid{gap:10px}
-  .panel-editor{padding:12px}
-  .frame-grid{max-height:min(42vh, 240px);grid-template-columns:repeat(3,1fr);gap:6px}
-  .scheme-grid{grid-template-columns:repeat(2,1fr);gap:6px}
-  .share-grid{grid-template-columns:repeat(2,1fr);gap:8px}
-  .share-btn{min-height:56px;padding:12px 8px}
-  .qr-inner{min-height:min(52vw, 220px);padding:14px}
-  .mobile-dock{display:block}
-  .desktop-only-actions{display:none !important}
-  .toast{
-    bottom:calc(78px + var(--safe-bottom));
-    left:50%;
-    max-width:min(94vw, 420px);
-    white-space:normal;
-  }
-  .tabs{margin-inline:-2px;padding:5px;gap:5px}
-  .tab{padding:10px 12px;font-size:.78rem}
-  .color-pick{padding:8px 6px}
-  input[type=color]{width:44px;height:44px}
-  .url-actions{gap:6px}
-  .chip{padding:9px 12px;min-height:40px;font-size:.74rem}
-  .btn{min-height:48px}
-  .payload-box{font-size:.68rem}
-  .scan-video{max-height:min(52vh, 420px);object-fit:cover}
-  select.inp{font-size:16px}
-}
-@media(max-width:480px){
-  .grid-2{grid-template-columns:1fr}
-}
-@media(max-width:400px){
-  :root{ --gutter:8px; }
-  .theme-label{display:none}
-  .logo-badge{font-size:.55rem;padding:1px 5px}
-  .frame-grid{grid-template-columns:repeat(3,1fr);max-height:min(38vh, 210px)}
-  .scheme-name{font-size:.64rem}
-  .scheme-pair{display:none}
-  .mobile-dock .btn{font-size:.74rem;padding:11px 6px;min-height:46px}
-  .mobile-dock-inner{gap:6px}
-  .header{padding:8px}
-  .panel-editor{padding:10px}
-  .qr-inner{min-height:min(58vw, 200px);padding:12px}
-}
-@media(max-width:340px){
-  .frame-grid{grid-template-columns:repeat(2,1fr)}
-  .scheme-grid{grid-template-columns:1fr}
-  .mobile-dock-inner{grid-template-columns:1fr 1fr}
-  .mobile-dock-inner .btn:last-child{grid-column:1 / -1}
-}
-/* ئەندرۆید / ئامێری دەستلێدان */
-@media(hover:none) and (pointer:coarse){
-  .btn:active,.chip:active,.tab:active,.frame-opt:active,.scheme-opt:active,.share-btn:active{
-    transform:scale(.98);opacity:.92;
-  }
-  .frame-opt,.scheme-opt{min-height:44px}
-  input[type=range]{height:10px}
-  input[type=range]::-webkit-slider-thumb{width:30px;height:30px}
-}
-/* landscape مۆبایل */
-@media(max-width:900px) and (max-height:480px) and (orientation:landscape){
-  .wrap.has-dock{ --dock-h:64px; }
-  .header{padding:6px 10px;margin-bottom:6px}
-  .qr-inner{min-height:160px;padding:10px}
-  .frame-grid{max-height:140px}
-  .mobile-dock{padding-top:6px;padding-bottom:calc(6px + var(--safe-bottom))}
-  .mobile-dock .btn{min-height:42px;padding:8px}
-  .stats-bar{display:none}
-  .toast{bottom:calc(64px + var(--safe-bottom))}
-}
-@media(min-width:800px){
-  :root{ --gutter:18px; --dock-h:0px; }
-  .mobile-dock{display:none !important}
-  .modal-ov{align-items:center}
-}
-@media(prefers-reduced-motion:reduce){
-  html{scroll-behavior:auto}
-  .fade-in,.float-in,.btn,.chip,.tab{animation:none !important;transition:none !important}
-}
-</style>
+<meta name="description" content="دروستکەری QR کۆد بە کوردی، عەرەبی و ئینگلیزی: بەستەر، دەق، Wi-Fi، پەیوەندی، شوێن، ئیمەیڵ، SMS و تەلەفۆن.">
+<meta name="theme-color" content="#0e080a">
+<meta name="format-detection" content="telephone=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="QR Studio">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta property="og:type" content="website">
+<meta property="og:title" content="QR Studio Pro">
+<meta property="og:description" content="دروستکەری QR کۆد بە کوردی، عەرەبی و ئینگلیزی">
+<meta property="og:url" content="https://scence-bio.github.io/Qr-Code/">
+<meta property="og:image" content="https://scence-bio.github.io/Qr-Code/icons/share.png">
+<link rel="canonical" href="https://scence-bio.github.io/Qr-Code/">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<script>
+(function (root) {
+  var get = function (key) { try { return localStorage.getItem(key); } catch (e) { return null; } };
+  var lang = (location.search.match(/[?&]lang=(ku|ar|en)\b/) || [])[1] || get('qr_lang');
+  if (lang === 'ar' || lang === 'en') { root.lang = lang; root.dir = lang === 'en' ? 'ltr' : 'rtl'; }
+  if (get('qr_theme') === 'light') root.setAttribute('data-theme', 'light');
+  window.addEventListener('beforeinstallprompt', function (event) { event.preventDefault(); window.installEvent = event; });
+})(document.documentElement);
+</script>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" crossorigin="anonymous" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="css/app.css">
+<script defer crossorigin="anonymous" src="https://cdnjs.cloudflare.com/ajax/libs/vue/3.4.21/vue.global.prod.min.js" integrity="sha512-tltvjJD1pUnXVAp0L9id/mcR+zc0xsIKmPMJksEclJ6uEyI8D6eZWpR0jSVWUTXOKcmeBMyND+LQH4ECf/5WKg=="></script>
+<script defer crossorigin="anonymous" src="https://cdnjs.cloudflare.com/ajax/libs/jsqr/1.4.0/jsQR.min.js" integrity="sha512-km2iymd3n1jAWdN6++f1GnldlL9NWguUZjno1ipEzYzbY4pXjNh4LQ0/LuK8mCmi58kpGy6AmLS3xMhPdyGMFA=="></script>
+<script defer crossorigin="anonymous" src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" integrity="sha512-ZDSPMa/JM1D+7kdg2x3BsruQ6T/JpJo3jWDWkCZsP+5yVyp1KfESqLI+7RqB5k24F7p2cV7i2YHh/890y6P6Sw=="></script>
+<script defer src="js/texts.js"></script>
+<script defer src="js/qr.js"></script>
+<script defer src="js/app.js"></script>
 </head>
 <body>
-<div class="toast" id="toast"></div>
 
-<div id="app" class="wrap" :class="{'has-dock': qrUrl && !loading}">
+<svg style="display:none" aria-hidden="true">
+  <symbol id="i-url" viewBox="0 0 24 24"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3.2-3.2a4.5 4.5 0 0 0-6.4-6.4L12 5.6M14 10a4.5 4.5 0 0 0-6.4 0l-3.2 3.2a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2"/></symbol>
+  <symbol id="i-text" viewBox="0 0 24 24"><path d="M5 6.5h14M5 12h14M5 17.5h9"/></symbol>
+  <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M3 9.6a13 13 0 0 1 18 0M6.2 13a8.4 8.4 0 0 1 11.6 0M9.3 16.3a4 4 0 0 1 5.4 0M12 19.4h.01"/></symbol>
+  <symbol id="i-vcard" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="9" cy="10.4" r="1.9"/><path d="M5.9 15.9c.5-1.6 1.6-2.4 3.1-2.4s2.6.8 3.1 2.4M15.2 10h3M15.2 13.8h3"/></symbol>
+  <symbol id="i-maps" viewBox="0 0 24 24"><path d="M12 21s6.5-5.7 6.5-11a6.5 6.5 0 0 0-13 0c0 5.3 6.5 11 6.5 11z"/><circle cx="12" cy="10" r="2.3"/></symbol>
+  <symbol id="i-email" viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="m3.8 7.3 8.2 6 8.2-6"/></symbol>
+  <symbol id="i-sms" viewBox="0 0 24 24"><path d="M4 5.5h16A1.5 1.5 0 0 1 21.500 7v8.500A1.500 1.500 0 0 1 20 17h-8.500L7 20.500V17H4a1.500 1.500 0 0 1-1.500-1.500V7A1.500 1.500 0 0 1 4 5.500zM8 11.300h.01M12 11.300h.01M16 11.300h.01"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M6.500 3.500h3l1.500 4-2 1.500a11.500 11.500 0 0 0 6 6l1.500-2 4 1.500v3a2 2 0 0 1-2.200 2A16.500 16.500 0 0 1 4.500 5.700a2 2 0 0 1 2-2.200z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.800v2M12 19.200v2M2.800 12h2M19.200 12h2M5.500 5.500l1.400 1.400M17.100 17.100l1.400 1.400M18.500 5.500l-1.400 1.400M6.900 17.100l-1.400 1.400"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.200A8.200 8.200 0 0 1 9.800 4 8.200 8.200 0 1 0 20 14.200z"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3.500" y="5" width="17" height="14" rx="2.500"/><circle cx="9" cy="10" r="1.600"/><path d="m4 17 5-4.200 3.400 2.800 3-2.600 4.600 4"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V4M8 7.600l4-4 4 4M6.500 11h-1A1.500 1.500 0 0 0 4 12.500v6A1.500 1.500 0 0 0 5.500 20h13a1.500 1.500 0 0 0 1.500-1.500v-6a1.500 1.500 0 0 0-1.500-1.500h-1"/></symbol>
+  <symbol id="b-whatsapp" viewBox="0 0 24 24"><path d="M12.004 0C5.374 0 .006 5.367.006 11.997c0 2.117.554 4.103 1.522 5.830L0 24l6.335-1.507a11.964 11.964 0 0 0 5.669 1.430h.005C18.634 23.923 24 18.557 24 11.928 24 5.368 18.634 0 12.004 0zm0 21.887a9.916 9.916 0 0 1-5.058-1.383l-.362-.215-3.757.984 1.003-3.651-.236-.374a9.884 9.884 0 0 1-1.517-5.251c0-5.455 4.439-9.893 9.894-9.893 5.455 0 9.893 4.438 9.893 9.893 0 5.456-4.438 9.890-9.860 9.890zm5.422-7.403c-.297-.149-1.758-.867-2.031-.967-.272-.099-.470-.148-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.390-1.475-.883-.788-1.480-1.761-1.653-2.059-.173-.297-.018-.457.130-.605.134-.133.297-.347.446-.521.151-.172.200-.296.300-.495.099-.198.050-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.510a12.100 12.100 0 0 0-.570-.010c-.198 0-.520.074-.792.372-.272.297-1.040 1.016-1.040 2.479 0 1.463 1.065 2.876 1.213 3.074.149.198 2.095 3.200 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.360.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.570-.347z"/></symbol>
+  <symbol id="b-telegram" viewBox="0 0 24 24"><path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.894 8.221-1.970 9.280c-.145.658-.537.818-1.084.508l-3-2.210-1.447 1.394c-.160.160-.295.295-.605.295l.213-3.053 5.560-5.023c.242-.213-.054-.333-.373-.120L8.320 14.260l-2.960-.924c-.643-.204-.657-.643.136-.953l11.570-4.461c.537-.194 1.006.131.828.299z"/></symbol>
+  <symbol id="b-x" viewBox="0 0 24 24"><path d="M18.244 2.250h3.308l-7.227 8.260 8.502 11.240H16.170l-5.214-6.817L4.990 21.750H1.680l7.730-8.835L1.254 2.250H8.080l4.713 6.231zm-1.161 17.520h1.833L7.084 4.126H5.117z"/></symbol>
+</svg>
 
-  <!-- HEADER -->
-  <div class="panel header">
-    <div style="display:flex;align-items:center;gap:8px">
-      <button class="theme-switch" @click="toggleTheme" :title="lightTheme?'شەو':'ڕۆژ'" type="button" aria-label="گۆڕینی ڕووکار">
-        <span class="theme-knob" :style="lightTheme?'inset-inline-start:24px':'inset-inline-start:3px'"></span>
-      </button>
-      <span class="theme-label">{{lightTheme?'ڕۆژ':'شەو'}}</span>
-    </div>
+<p id="boot" class="boot" hidden>بۆ یەکەم جار ئینتەرنێت پێویستە. پەیوەندییەکەت بپشکنە و لاپەڕەکە نوێ بکەوە.</p>
+<noscript><p class="boot">ئەم لاپەڕەیە پێویستی بە JavaScript ـە.</p></noscript>
 
-    <div class="header-brand">
-      <div class="logo-text">QR Studio <span class="logo-badge">PRO</span></div>
-      <div class="logo-sub">دروستکەری QR کۆد</div>
-    </div>
-
-    <div style="display:flex;align-items:center;gap:7px;justify-content:flex-end">
-      <button v-if="pwaReady" class="btn btn-sm btn-ghost" @click="installPWA" title="دامەزراندن">دامەزراندن</button>
-    </div>
-  </div>
-
-  <!-- PWA banner -->
-  <div class="pwa-banner" v-if="pwaReady && !pwaInstalled">
-    
-    <div style="flex:1">
-      <div style="font-size:.8rem;font-weight:800;color:var(--text2)">دامەزری بۆ مۆبایلەکەت!</div>
-      <div style="font-size:.68rem;color:var(--muted)">بەبێ ئینتەرنێتیش کار دەکات</div>
-    </div>
-    <button class="btn btn-sm btn-p" @click="installPWA">دامەزرێنە</button>
-    <button class="btn btn-sm btn-ghost" @click="pwaReady=false">✕</button>
-  </div>
-
-  <!-- STATS BAR -->
-  <div class="stats-bar">
-    <div class="panel stat-card"><div class="stat-num">{{stats.total}}</div>
-      <div class="stat-lbl">کۆی QR</div>
-    </div>
-    <div class="panel stat-card"><div class="stat-num">{{stats.today}}</div>
-      <div class="stat-lbl">ئەمڕۆ</div>
-    </div>
-  </div>
-
-  <!-- MAIN GRID -->
-  <div class="main-grid">
-
-    <!-- ══ LEFT PANEL ══ -->
-    <div class="panel panel-editor" style="border-radius:var(--radius)">
-
-      <!-- TABS -->
-      <div class="tabs" ref="tabsEl">
-        <button class="tab" :class="{on:tab==='url'}"      @click="setTab('url')">URL</button>
-        <button class="tab" :class="{on:tab==='text'}"     @click="setTab('text')">تێکست</button>
-        <button class="tab" :class="{on:tab==='wifi'}"     @click="setTab('wifi')">WiFi</button>
-        <button class="tab" :class="{on:tab==='vcard'}"    @click="setTab('vcard')">کارت</button>
-        <button class="tab" :class="{on:tab==='maps'}"     @click="setTab('maps')">نەخشە</button>
-        <button class="tab" :class="{on:tab==='email'}"    @click="setTab('email')">ئیمەیڵ</button>
-        <button class="tab" :class="{on:tab==='sms'}"      @click="setTab('sms')">SMS</button>
-        <button class="tab" :class="{on:tab==='phone'}"    @click="setTab('phone')">تەلەفۆن</button>
-        <button class="tab" :class="{on:tab==='templates'}" @click="setTab('templates')">قاڵب</button>
-        <button class="tab" :class="{on:tab==='history'}"  @click="setTab('history')">مێژوو</button>
-        <button class="tab" :class="{on:tab==='scan'}"     @click="setTab('scan')">خوێندنەوە</button>
+<div id="app" v-cloak>
+  <header class="top">
+    <div class="bar">
+      <div class="brand">
+        <img src="icons/icon.svg" alt="" width="34" height="34">
+        <h1>QR Studio Pro <small>{{ t.tagline }}</small></h1>
       </div>
-
-      <!-- TEXT -->
-      <div v-if="tab==='text'" class="fade-in">
-        <label class="lbl">تێکستەکەت بنووسە</label>
-        <textarea class="inp" v-model="inputs.text" placeholder="هەر تێکستێک بنووسە..." style="min-height:90px"></textarea>
-        <div style="text-align:start;font-size:.65rem;color:var(--muted);margin-top:3px">{{inputs.text.length}} پیت</div>
-      </div>
-
-      <!-- URL -->
-      <div v-if="tab==='url'" class="fade-in">
-        <label class="lbl">بەستەر</label>
-        <input class="inp ltr" ref="urlInput" v-model="inputs.url" type="url" inputmode="url" autocomplete="url"
-               placeholder="example.com یان https://..." @keydown.enter.prevent="generateQR" dir="ltr"/>
-        <div class="url-actions">
-          <button type="button" class="chip" @click="pasteUrl">لکاندن</button>
-          <button type="button" class="chip" @click="inputs.url=''" :disabled="!inputs.url">پاککردنەوە</button>
-          <button type="button" class="chip" @click="prefixUrl('https://')">https://</button>
-          <button type="button" class="chip" @click="prefixUrl('https://wa.me/')">WhatsApp</button>
-          <button type="button" class="chip" @click="prefixUrl('https://t.me/')">Telegram</button>
-        </div>
-        <div v-if="inputs.url && !isValidUrl(inputs.url) && !looksLikeDomain(inputs.url)" class="hint" style="color:var(--danger)">بەستەرەکە دروست نییە</div>
-        <div v-else class="hint">لەکاتی نووسیندا QR خۆکار نوێ دەبێتەوە</div>
-      </div>
-
-      <!-- WIFI -->
-      <div v-if="tab==='wifi'" class="fade-in" style="display:flex;flex-direction:column;gap:10px">
-        <div><label class="lbl">ناوی تۆڕ (SSID)</label><input class="inp" v-model="inputs.ssid" placeholder="My_WiFi"/></div>
-        <div>
-          <label class="lbl">پاسوۆرد</label>
-          <div style="position:relative">
-            <input class="inp" v-model="inputs.wpass" :type="showPass?'text':'password'" placeholder="پاسوۆردەکەت" style="padding-inline-end:72px"/>
-            <button type="button" @click="showPass=!showPass" style="position:absolute;inset-inline-end:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:.72rem;font-weight:700;color:var(--primary);font-family:inherit">{{showPass?'شاردنەوە':'پیشاندان'}}</button>
-          </div>
-        </div>
-        <div><label class="lbl">جۆری پاراستن</label>
-          <select class="inp" v-model="inputs.wsec">
-            <option value="WPA">WPA/WPA2</option>
-            <option value="WEP">WEP</option>
-            <option value="">بەبێ پاسوۆرد</option>
-          </select>
-        </div>
-      </div>
-
-      <!-- VCARD -->
-      <div v-if="tab==='vcard'" class="fade-in" style="display:flex;flex-direction:column;gap:9px">
-        <div class="grid-2">
-          <div><label class="lbl">ناو</label><input class="inp" v-model="inputs.vcName" placeholder="ناوی تەواو"/></div>
-          <div><label class="lbl">کۆمپانیا</label><input class="inp" v-model="inputs.vcOrg" placeholder="کۆمپانیا"/></div>
-        </div>
-        <div><label class="lbl">تەلەفۆن</label><input class="inp" v-model="inputs.vcPhone" placeholder="+964 750 000 0000"/></div>
-        <div><label class="lbl">ئیمەیڵ</label><input class="inp" v-model="inputs.vcEmail" type="email" placeholder="name@example.com"/></div>
-        <div><label class="lbl">وێبسایت</label><input class="inp ltr" dir="ltr" v-model="inputs.vcWeb" placeholder="https://"/></div>
-        <div><label class="lbl">ناونیشان</label><input class="inp" v-model="inputs.vcAddr" placeholder="شار، وڵات"/></div>
-        <div><label class="lbl">لەدایکبوون</label><input class="inp" v-model="inputs.vcBday" type="date"/></div>
-      </div>
-
-      <!-- MAPS -->
-      <div v-if="tab==='maps'" class="fade-in" style="display:flex;flex-direction:column;gap:9px">
-        <div class="grid-2">
-          <div><label class="lbl">Latitude</label><input class="inp" v-model="inputs.lat" type="number" step="any" placeholder="36.1901"/></div>
-          <div><label class="lbl">Longitude</label><input class="inp" v-model="inputs.lng" type="number" step="any" placeholder="44.0091"/></div>
-        </div>
-        <div><label class="lbl">ناوی شوێن</label><input class="inp" v-model="inputs.mapName" placeholder="سلێمانی، عێراق"/></div>
-        <button class="btn btn-ghost" style="font-size:.75rem" @click="getLocation">شوێنی ئێستام بەکاربێنە</button>
-      </div>
-
-      <!-- EMAIL -->
-      <div v-if="tab==='email'" class="fade-in" style="display:flex;flex-direction:column;gap:9px">
-        <div><label class="lbl">بۆ</label><input class="inp ltr" dir="ltr" v-model="inputs.eTo" type="email" placeholder="name@example.com"/></div>
-        <div><label class="lbl">بابەت</label><input class="inp" v-model="inputs.eSubj" placeholder="بابەتی ئیمەیڵ"/></div>
-        <div><label class="lbl">پەیام</label><textarea class="inp" v-model="inputs.eBody" placeholder="ناوەڕۆکی ئیمەیڵ..."></textarea></div>
-      </div>
-
-      <!-- SMS -->
-      <div v-if="tab==='sms'" class="fade-in" style="display:flex;flex-direction:column;gap:9px">
-        <div><label class="lbl">ژمارەی تەلەفۆن</label><input class="inp" v-model="inputs.smsTo" placeholder="+964 750 000 0000"/></div>
-        <div><label class="lbl">پەیام</label><textarea class="inp" v-model="inputs.smsBody" placeholder="پەیامەکەت..."></textarea></div>
-      </div>
-
-      <!-- PHONE -->
-      <div v-if="tab==='phone'" class="fade-in">
-        <label class="lbl">ژمارەی تەلەفۆن</label>
-        <input class="inp ltr" dir="ltr" v-model="inputs.phone" placeholder="+964 750 000 0000"/>
-        <div style="margin-top:8px;font-size:.7rem;color:var(--muted)">QR کۆدەکە کلیک دەکرێت و ڕاستەوخۆ پەیوەندی دەکات</div>
-      </div>
-
-      <!-- TEMPLATES -->
-      <div v-if="tab==='templates'" class="fade-in">
-        <div style="font-size:.78rem;color:var(--muted);margin-bottom:12px">قاڵبێک هەڵبژێرە و دەستکاریی بکە</div>
-        <div class="tpl-grid">
-          <div class="tpl-card" v-for="t in templates" :key="t.id" :class="{sel:selTemplate===t.id}" @click="applyTemplate(t)">
-            <div class="tpl-icon">{{t.icon}}</div>
-            <div class="tpl-name">{{t.name}}</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- HISTORY -->
-      <div v-if="tab==='history'" class="fade-in">
-        <div v-if="history.length===0" style="text-align:center;padding:30px;color:var(--muted)">
-          <div class="qr-ph-icon" style="margin-bottom:9px">—</div>
-          <p style="font-size:.8rem">هیچ مێژوویەک نییە</p>
-        </div>
-        <div v-else style="display:flex;flex-direction:column;gap:7px;max-height:380px;overflow-y:auto">
-          <div class="hist-item" v-for="(h,i) in history" :key="i" @click="loadHistory(h)">
-            <img :src="h.thumb || h.url" style="width:44px;height:44px;border-radius:8px;flex-shrink:0;background:#fff;object-fit:contain"/>
-            <div style="flex:1;min-width:0">
-              <div style="font-size:.65rem;font-weight:800;color:var(--primary);text-transform:uppercase;letter-spacing:.5px">{{h.type}}</div>
-              <div style="font-size:.78rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text)">{{h.label}}</div>
-              <div style="font-size:.65rem;color:var(--muted)">{{h.date}}</div>
-            </div>
-            <button class="btn btn-sm" style="background:rgba(239,68,68,.15);color:#f87171;border:1px solid rgba(239,68,68,.2);flex-shrink:0" @click.stop="removeHistory(i)">سڕینەوە</button>
-          </div>
-          <button class="btn" style="background:rgba(239,68,68,.12);color:#f87171;border:1px solid rgba(239,68,68,.2);padding:8px;font-size:.72rem;margin-top:4px" @click="clearHistory">هەموو بسڕەوە</button>
-        </div>
-      </div>
-
-      <!-- SCAN -->
-      <div v-if="tab==='scan'" class="fade-in" style="text-align:center">
-        <div style="font-size:3.5rem;margin-bottom:12px;">◎</div>
-        <p style="color:var(--muted);font-size:.8rem;margin-bottom:16px">QR کۆد بخوێنەوە بە کامێرا یان وێنە</p>
-        <button class="btn btn-p" style="width:100%;margin-bottom:9px" @click="startScan">کامێرا بکەرەوە</button>
-        <div style="display:flex;align-items:center;gap:8px;margin-bottom:9px">
-          <div style="flex:1;height:1px;background:var(--border)"></div>
-          <span style="font-size:.68rem;color:var(--muted)">یان</span>
-          <div style="flex:1;height:1px;background:var(--border)"></div>
-        </div>
-        <label style="display:block;cursor:pointer">
-          <div class="btn btn-c" style="width:100%">وێنەی QR ئەپلۆد بکە</div>
-          <input type="file" accept="image/*,.heic,.heif,.heics,.avif,.bmp,.tif,.tiff,.png,.jpg,.jpeg,.jfif,.webp,.gif" style="display:none" @change="scanFromFile"/>
-        </label>
-        <div v-if="scanResult" class="float-in" style="margin-top:14px;background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.3);border-radius:var(--radius-sm);padding:13px">
-          <div style="font-size:.68rem;color:#10b981;font-weight:800;text-transform:uppercase;margin-bottom:6px;letter-spacing:.5px">✓ دۆزرایەوە</div>
-          <div style="font-size:.82rem;word-break:break-all;color:var(--text);margin-bottom:9px">{{scanResult}}</div>
-          <div style="display:flex;gap:7px">
-            <button class="btn btn-sm btn-g" @click="copyScanResult">کۆپی</button>
-            <button class="btn btn-sm btn-c" @click="useScanResult">بەکاربهێنە</button>
-            <button v-if="isValidUrl(scanResult)" class="btn btn-sm btn-ghost" @click="openScanResult">بیکەرەوە</button>
-          </div>
-        </div>
-        <canvas ref="scanCanvas" style="display:none"></canvas>
-      </div>
-
-      <!-- ══ LOGO + SIMPLE DESIGN ══ -->
-      <div v-if="!['history','scan','templates'].includes(tab)" style="margin-top:18px;display:flex;flex-direction:column;gap:12px">
-
-        <div>
-          <div class="lbl">وێنە لەناو QR</div>
-          <input ref="logoFileInput" type="file" accept="image/*,.heic,.heif,.heics,.avif,.bmp,.tif,.tiff,.png,.jpg,.jpeg,.jfif,.webp,.gif,.svg,.ico" style="display:none" @change="uploadLogo"/>
-          <div class="logo-drop" :class="{drag:logoDragging}"
-               role="button" tabindex="0"
-               @click="pickLogo"
-               @keydown.enter.prevent="pickLogo"
-               @dragover.prevent="logoDragging=true"
-               @dragleave.prevent="logoDragging=false"
-               @drop.prevent="onLogoDrop">
-            <img v-if="logoDataUrl" :src="logoDataUrl" alt="logo"/>
-            <div class="title">{{ logoDataUrl ? 'وێنە دانرا' : 'وێنەکەت لێرە دابنێ' }}</div>
-            <div class="sub">{{ logoDataUrl ? 'کلیک بۆ گۆڕین — خۆکار دەچێتە ناوەڕاستی QR' : 'کلیک یان ڕاکێشان · PNG / JPG / HEIC / WEBP — گونجاو بۆ ئایفۆن' }}</div>
-          </div>
-          <div v-if="logoDataUrl" style="margin-top:10px">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">
-              <span class="lbl" style="margin:0">قەبارەی وێنە</span>
-              <span style="font-size:.72rem;font-weight:800;color:var(--primary)">{{logoSize}}%</span>
-            </div>
-            <input type="range" v-model.number="logoSize" min="16" max="32"/>
-            <div class="url-actions" style="margin-top:8px">
-              <button type="button" class="chip" :class="{on:logoShape==='rounded'}" @click.stop="logoShape='rounded'">نەرم</button>
-              <button type="button" class="chip" :class="{on:logoShape==='circle'}" @click.stop="logoShape='circle'">بازنە</button>
-              <button type="button" class="chip" :class="{on:logoShape==='square'}" @click.stop="logoShape='square'">چوارگۆشە</button>
-              <button type="button" class="chip" @click.stop="clearLogo">لابردنی وێنە</button>
-            </div>
-            <div class="hint">{{ canGenerate ? 'وێنە دیارترە — پاشبنەما تەنها لە لێوار لادەبرێت' : 'ئێستا بەستەر بنووسە تا QR لەگەڵ وێنەکە دروست ببێت' }}</div>
-          </div>
-        </div>
-
-        <div class="panel-soft" style="border-radius:var(--radius-sm);padding:14px;display:flex;flex-direction:column;gap:14px">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
-            <div>
-              <div style="font-size:.78rem;font-weight:800;color:var(--text2)">چوارچێوە و ڕەنگ</div>
-              <div class="hint" style="margin-top:2px">هەڵبژێرە — گۆڕانکارییەکان ڕاستەوخۆ دەردەکەون</div>
-            </div>
-            <button type="button" class="btn btn-sm btn-ghost" style="font-size:.62rem;padding:3px 8px" @click="resetDesign">ڕیسێت</button>
-          </div>
-
-          <div>
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-              <label class="lbl" style="margin:0">چوارچێوە</label>
-              <span style="font-size:.68rem;font-weight:700;color:var(--primary)">{{ currentFrameLabel }}</span>
-            </div>
-            <div class="hint" style="margin:-2px 0 8px">٢٧ شێواز — پۆلارۆید، فیلم، هۆلۆگرام، شەفەق و زیاتر</div>
-            <div class="frame-grid" role="listbox" aria-label="چوارچێوە">
-              <button type="button" class="frame-opt" v-for="f in frames" :key="f.id"
-                      :class="{sel:frameType===f.id, adv:!!f.adv}" role="option" :aria-selected="frameType===f.id"
-                      @click="setFrame(f.id)" :title="f.name">
-                <span class="frame-mini"><span :class="'fr-'+f.id"><span class="frame-fake"></span></span></span>
-                <span class="frame-name">{{ f.name }}</span>
-              </button>
-            </div>
-          </div>
-
-          <div>
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-              <label class="lbl" style="margin:0">پالتی ڕەنگ</label>
-              <span style="font-size:.68rem;font-weight:700;color:var(--muted)">{{ currentSchemeLabel }}</span>
-            </div>
-            <div class="scheme-grid" role="listbox" aria-label="ڕەنگ">
-              <button type="button" class="scheme-opt" v-for="s in colorSchemes" :key="s.id"
-                      :class="{sel:selScheme===s.id}" role="option" :aria-selected="selScheme===s.id"
-                      @click="applyScheme(s)">
-                <span class="scheme-swatch" :style="{background:`linear-gradient(135deg,${s.dark} 48%,${s.light} 52%)`}"></span>
-                <span class="scheme-meta">
-                  <span class="scheme-name">{{ s.name }}</span>
-                  <span class="scheme-pair">{{ s.dark }} · {{ s.light }}</span>
-                </span>
-              </button>
-            </div>
-
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">
-              <div class="color-pick">
-                <span class="lbl">ڕەنگی QR</span>
-                <input type="color" v-model="darkColor" @input="markCustomColors" aria-label="ڕەنگی QR"/>
-                <span class="color-hex">{{ darkColor }}</span>
-              </div>
-              <div class="color-pick">
-                <span class="lbl">پاشبنەما</span>
-                <input type="color" v-model="lightColor" @input="markCustomColors" aria-label="پاشبنەما"/>
-                <span class="color-hex">{{ lightColor }}</span>
-              </div>
-            </div>
-
-            <div class="color-actions">
-              <button type="button" class="chip" @click="swapColors">گۆڕینی ڕەنگەکان</button>
-              <button type="button" class="chip" @click="invertColors">پێچەوانە</button>
-            </div>
-
-            <div class="contrast-bar" :class="contrastOk ? 'contrast-ok' : 'contrast-bad'">
-              <span>{{ contrastOk ? 'کۆنتراست باشە بۆ سکان' : 'کۆنتراست لاوازە — سکان قورس دەبێت' }}</span>
-              <span style="direction:ltr;opacity:.85">{{ contrastRatioText }}</span>
-            </div>
-          </div>
-
-          <div class="design-toggle">
-            <button type="button" style="background:none;border:none;font:inherit;color:inherit;cursor:pointer;padding:0;font-weight:800" @click="designOpen=!designOpen">قەبارە و تێکست {{designOpen?'▾':'▸'}}</button>
-          </div>
-          <div v-show="designOpen" style="display:flex;flex-direction:column;gap:12px">
-            <div>
-              <label class="lbl">تێکستی ژێرەوە</label>
-              <input class="inp" v-model="caption" placeholder="مەسەلەن: سکانم بکە!"/>
-            </div>
-            <div>
-              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">
-                <span class="lbl" style="margin:0">قەبارەی QR</span>
-                <span style="font-size:.72rem;font-weight:800;color:var(--primary)">{{size}}px</span>
-              </div>
-              <input type="range" v-model.number="size" min="150" max="350"/>
-            </div>
-          </div>
-        </div>
-
-        <button class="btn btn-p" style="width:100%;padding:14px" :disabled="loading || !canGenerate" @click="generateQR">
-          <span v-if="loading" style="display:flex;align-items:center;gap:8px">
-            <span class="spin" style="width:18px;height:18px;border-width:2px"></span>دروستکردن...
-          </span>
-          <span v-else>QR کۆد دروست بکە</span>
+      <nav class="views" :aria-label="t.sections">
+        <button v-for="v in views" :key="v" type="button" :class="{ on: view === v }" :aria-current="view === v ? 'page' : null" @click="open(v)">{{ t.views[v] }}</button>
+      </nav>
+      <div class="tools">
+        <button type="button" class="btn line square" :aria-label="theme === 'dark' ? t.light : t.dark" :title="theme === 'dark' ? t.light : t.dark" @click="setTheme(theme === 'dark' ? 'light' : 'dark')">
+          <svg class="i" aria-hidden="true"><use :href="theme === 'dark' ? '#i-sun' : '#i-moon'"/></svg>
         </button>
+        <div class="langs" role="group" :aria-label="t.language">
+          <button v-for="l in langs" :key="l.id" type="button" :lang="l.tag" :title="l.name" :aria-label="l.name" :aria-pressed="lang === l.id" :class="{ on: lang === l.id }" @click="setLang(l.id)">{{ l.short }}</button>
+        </div>
       </div>
     </div>
+  </header>
 
-    <!-- ══ RIGHT PANEL ══ -->
-    <div class="sticky-preview preview-anchor" ref="previewEl" style="display:flex;flex-direction:column;gap:14px">
+  <main class="page">
+    <section v-if="installable && banner" class="card banner">
+      <div>
+        <h2>{{ t.installTitle }}</h2>
+        <p>{{ ios ? t.installIos : t.installHint }}</p>
+      </div>
+      <button v-if="!ios" type="button" class="btn main" @click="install">{{ t.install }}</button>
+      <button type="button" class="btn line square" :aria-label="t.close" @click="closeBanner"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </section>
 
-      <!-- QR DISPLAY -->
-      <div class="qr-border" style="border-radius:var(--radius)">
-        <div class="qr-inner">
-          <div v-if="!qrUrl && !loading && !error" class="qr-ph">
-            <div class="qr-ph-icon">▣</div>
-            <p style="font-size:.8rem;margin-top:10px;color:var(--muted)">بەستەرەکەت بنووسە — QR لێرە دەردەکەوێت</p>
+    <div class="stats">
+      <span v-if="made">{{ t.total }} <b>{{ num(made) }}</b></span>
+      <span v-if="today">{{ t.today }} <b>{{ num(today) }}</b></span>
+      <button v-if="installable && !banner" type="button" class="btn line small" @click="install">{{ t.install }}</button>
+    </div>
+
+    <div class="work">
+      <section class="card editor" ref="editor">
+
+        <template v-if="view === 'create'">
+          <div class="types" role="group" :aria-label="t.kind">
+            <button v-for="k in types" :key="k" type="button" :class="{ on: type === k }" :aria-pressed="type === k" @click="pick(k)">
+              <svg class="i" aria-hidden="true"><use :href="'#i-' + k"/></svg>{{ t.types[k] }}
+            </button>
           </div>
-          <div v-if="loading" style="text-align:center">
-            <div class="spin" style="margin:0 auto 12px"></div>
-            <p style="font-size:.8rem;font-weight:700;color:var(--text2)">دروستکردن...</p>
-          </div>
-          <div v-if="error && !loading" style="text-align:center;padding:16px">
-            <div style="font-size:1.4rem;margin-bottom:8px;font-weight:800;color:var(--danger)">!</div>
-            <p style="color:#f87171;font-size:.8rem;font-weight:700">هەڵەیەک ڕوویدا!</p>
-            <p style="color:var(--muted);font-size:.7rem;margin-top:4px">دووبارە هەوڵ بدە — دروستکردن لەسەر ئامێرەکەتە</p>
-            <button class="btn btn-sm btn-p" style="margin-top:10px" @click="generateQR">دووبارە</button>
-          </div>
-          <div v-if="qrUrl && !loading" class="float-in" style="display:flex;flex-direction:column;align-items:center;gap:11px;width:100%">
-            <div class="qr-frame-wrap">
-              <div :class="'fr-'+frameType" style="position:relative;display:inline-block;max-width:100%">
-                <img :src="qrUrl" class="qr-preview-img" :style="{'--qr-preview-size': Math.min(size, 280) + 'px'}" alt="QR Code"/>
+
+          <form class="fields" @submit.prevent="create">
+            <template v-if="type === 'url'">
+              <label class="field"><span>{{ t.link }}</span>
+                <input class="inp" dir="ltr" type="text" inputmode="url" autocapitalize="off" autocomplete="url" spellcheck="false" placeholder="example.com" v-model="form.url.link" :aria-invalid="linkBad">
+              </label>
+              <div class="chips">
+                <button type="button" class="btn line small" @click="paste">{{ t.paste }}</button>
+                <button type="button" class="btn line small" :disabled="!form.url.link" @click="form.url.link = ''">{{ t.clear }}</button>
+                <button type="button" class="btn line small" @click="startWith('https://')"><bdi dir="ltr">https://</bdi></button>
+                <button type="button" class="btn line small" @click="startWith('https://wa.me/')">WhatsApp</button>
+                <button type="button" class="btn line small" @click="startWith('https://t.me/')">Telegram</button>
               </div>
+              <p class="note" :class="{ bad: linkBad }">{{ linkBad ? t.linkBad : t.live }}</p>
+            </template>
+
+            <template v-if="type === 'text'">
+              <label class="field"><span>{{ t.textLabel }}</span>
+                <textarea class="inp" dir="auto" rows="4" :placeholder="t.textHint" v-model="form.text.text"></textarea>
+              </label>
+              <p class="note">{{ fill(t.letters, { n: num(form.text.text.length) }) }}</p>
+            </template>
+
+            <template v-if="type === 'wifi'">
+              <label class="field"><span>{{ t.ssid }}</span><input class="inp" dir="auto" autocapitalize="off" spellcheck="false" placeholder="My_WiFi" v-model="form.wifi.ssid"></label>
+              <label class="field"><span>{{ t.security }}</span>
+                <select class="inp" v-model="form.wifi.security">
+                  <option value="WPA">WPA / WPA2 / WPA3</option>
+                  <option value="WEP">WEP</option>
+                  <option value="">{{ t.open }}</option>
+                </select>
+              </label>
+              <div v-if="form.wifi.security" class="field"><label for="wifi-password">{{ t.password }}</label>
+                <div class="joined">
+                  <input id="wifi-password" class="inp" dir="ltr" :type="showPassword ? 'text' : 'password'" autocomplete="off" autocapitalize="off" spellcheck="false" v-model="form.wifi.password">
+                  <button type="button" class="btn line" @click="showPassword = !showPassword">{{ showPassword ? t.hide : t.show }}</button>
+                </div>
+              </div>
+              <p v-if="passwordMissing" class="note">{{ t.passwordNeeded }}</p>
+            </template>
+
+            <template v-if="type === 'vcard'">
+              <div class="two">
+                <label class="field"><span>{{ t.name }}</span><input class="inp" dir="auto" autocomplete="name" :placeholder="t.fullName" v-model="form.vcard.name"></label>
+                <label class="field"><span>{{ t.company }}</span><input class="inp" dir="auto" autocomplete="organization" v-model="form.vcard.company"></label>
+                <label class="field"><span>{{ t.phone }}</span><input class="inp" dir="ltr" type="tel" autocomplete="tel" placeholder="0750 000 0000" v-model="form.vcard.phone"></label>
+                <label class="field"><span>{{ t.email }}</span><input class="inp" dir="ltr" type="email" autocomplete="email" placeholder="name@example.com" v-model="form.vcard.email"></label>
+                <label class="field"><span>{{ t.website }}</span><input class="inp" dir="ltr" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="example.com" v-model="form.vcard.website"></label>
+                <label class="field"><span>{{ t.address }}</span><input class="inp" dir="auto" :placeholder="t.addressHint" v-model="form.vcard.address"></label>
+                <label class="field"><span>{{ t.birthday }}</span><input class="inp" type="date" v-model="form.vcard.birthday"></label>
+              </div>
+            </template>
+
+            <template v-if="type === 'maps'">
+              <div class="two">
+                <label class="field"><span>{{ t.lat }}</span><input class="inp" dir="ltr" placeholder="35.5613" autocomplete="off" v-model="form.maps.lat" @input="splitPair"></label>
+                <label class="field"><span>{{ t.lng }}</span><input class="inp" dir="ltr" placeholder="45.4306" autocomplete="off" v-model="form.maps.lng"></label>
+              </div>
+              <label class="field"><span>{{ t.place }}</span><input class="inp" dir="auto" :placeholder="t.placeHint" v-model="form.maps.place"></label>
+              <div class="chips"><button type="button" class="btn line small" @click="locate">{{ t.here }}</button></div>
+            </template>
+
+            <template v-if="type === 'email'">
+              <label class="field"><span>{{ t.to }}</span><input class="inp" dir="ltr" type="email" placeholder="name@example.com" v-model="form.email.to"></label>
+              <label class="field"><span>{{ t.subject }}</span><input class="inp" dir="auto" v-model="form.email.subject"></label>
+              <label class="field"><span>{{ t.message }}</span><textarea class="inp" dir="auto" rows="3" v-model="form.email.body"></textarea></label>
+            </template>
+
+            <template v-if="type === 'sms'">
+              <label class="field"><span>{{ t.number }}</span><input class="inp" dir="ltr" type="tel" placeholder="0750 000 0000" v-model="form.sms.number"></label>
+              <label class="field"><span>{{ t.message }}</span><textarea class="inp" dir="auto" rows="3" v-model="form.sms.body"></textarea></label>
+            </template>
+
+            <template v-if="type === 'phone'">
+              <label class="field"><span>{{ t.number }}</span><input class="inp" dir="ltr" type="tel" placeholder="0750 000 0000" v-model="form.phone.number"></label>
+              <p class="note">{{ t.callHint }}</p>
+            </template>
+
+            <button type="submit" class="btn main wide">{{ t.create }}</button>
+          </form>
+
+          <section class="part">
+            <h2>{{ t.logo }}</h2>
+            <label class="drop" :class="{ drag: dragging }" @dragover.prevent="dragging = true" @dragleave="dragging = false" @drop.prevent="takeLogo($event.dataTransfer.files[0])">
+              <input type="file" class="unseen" accept="image/*,.heic,.heif" @change="pickLogo">
+              <img v-if="logoView" :src="logoView" alt="">
+              <svg v-else class="i" aria-hidden="true"><use href="#i-image"/></svg>
+              <span><b>{{ logoView ? t.logoSet : t.logoDrop }}</b>{{ logoView ? t.logoChange : t.logoHint }}</span>
+            </label>
+            <template v-if="logoView">
+              <label class="range"><span>{{ t.logoSize }} <b>{{ num(design.logoSize) }}%</b></span><input type="range" min="16" max="32" v-model.number="design.logoSize"></label>
+              <div class="chips">
+                <button v-for="s in ['rounded', 'circle', 'square']" :key="s" type="button" class="btn line small" :class="{ on: design.logoShape === s }" :aria-pressed="design.logoShape === s" @click="design.logoShape = s">{{ t.shapes[s] }}</button>
+                <button type="button" class="btn line small" @click="dropLogo">{{ t.logoRemove }}</button>
+              </div>
+              <p class="note">{{ t.logoEdge }}</p>
+            </template>
+          </section>
+
+          <section class="part">
+            <div class="head"><h2>{{ t.frame }}</h2><span>{{ t.frames[design.frame] }}</span></div>
+            <div class="frames" role="group" :aria-label="t.frame">
+              <button v-for="id in frames" :key="id" type="button" :class="{ on: design.frame === id }" :aria-pressed="design.frame === id" @click="design.frame = id">
+                <img v-if="thumbs[id]" :src="thumbs[id]" alt="">{{ t.frames[id] }}
+              </button>
             </div>
-            <div v-if="caption" style="font-size:.82rem;font-weight:800;color:var(--text2);letter-spacing:.8px">{{caption}}</div>
-            <!-- QR type badge -->
-            <div style="background:rgba(15,118,110,.1);border:1px solid rgba(15,118,110,.25);border-radius:8px;padding:3px 12px;font-size:.65rem;font-weight:800;color:var(--text2);letter-spacing:.5px">
-              <span class="live-dot" v-if="!loading"></span>{{currentTabLabel}}
+            <button type="button" class="btn line small" :aria-expanded="allFrames" @click="allFrames = !allFrames">{{ allFrames ? t.fewerFrames : fill(t.moreFrames, { n: num(frameIds.length) }) }}</button>
+          </section>
+
+          <section class="part">
+            <div class="head"><h2>{{ t.colors }}</h2><span>{{ scheme ? t.schemes[scheme] : t.custom }}</span></div>
+            <div class="schemes" role="group" :aria-label="t.colors">
+              <button v-for="s in schemes" :key="s.id" type="button" :class="{ on: scheme === s.id }" :aria-pressed="scheme === s.id" @click="useScheme(s)">
+                <i :style="{ background: s.light, borderColor: s.dark }"></i>{{ t.schemes[s.id] }}
+              </button>
             </div>
-            <div v-if="lastBuilt" class="payload-box ltr" dir="ltr">{{ String(lastBuilt).length>120 ? String(lastBuilt).slice(0,120)+'…' : lastBuilt }}</div>
+            <div class="two">
+              <label class="colour"><input type="color" v-model="design.dark"><span>{{ t.codeColor }}</span><code>{{ design.dark }}</code></label>
+              <label class="colour"><input type="color" v-model="design.light"><span>{{ t.background }}</span><code>{{ design.light }}</code></label>
+            </div>
+            <div class="chips">
+              <button type="button" class="btn line small" @click="swap">{{ t.swap }}</button>
+              <button type="button" class="btn line small" @click="invert">{{ t.invert }}</button>
+              <button type="button" class="btn line small" @click="reset">{{ t.reset }}</button>
+            </div>
+          </section>
+
+          <section class="part">
+            <button type="button" class="fold" :aria-expanded="moreOpen" @click="moreOpen = !moreOpen">{{ t.sizeAndText }}</button>
+            <div v-show="moreOpen" class="folded">
+              <label class="field"><span>{{ t.caption }}</span><input class="inp" dir="auto" maxlength="80" :placeholder="t.captionHint" v-model="design.caption"></label>
+              <label class="range"><span>{{ t.size }} <b><bdi>{{ num(design.size * 6) }}</bdi> px</b></span><input type="range" min="150" max="350" step="10" v-model.number="design.size"></label>
+            </div>
+          </section>
+        </template>
+
+        <template v-else-if="view === 'templates'">
+          <h2>{{ t.views.templates }}</h2>
+          <p class="note">{{ t.templatesHint }}</p>
+          <div class="templates">
+            <button v-for="item in templates" :key="item.id" type="button" @click="applyTemplate(item)">
+              <svg class="i" aria-hidden="true"><use :href="'#i-' + item.type"/></svg>
+              <span><b>{{ t.templates[item.id].name }}</b>{{ t.templates[item.id].caption }}</span>
+            </button>
           </div>
+        </template>
+
+        <template v-else-if="view === 'history'">
+          <div class="head"><h2>{{ t.views.history }}</h2><button v-if="history.length" type="button" class="btn line small" @click="saveHistory([])">{{ t.removeAll }}</button></div>
+          <p v-if="!history.length" class="note">{{ t.historyEmpty }}</p>
+          <ul v-else class="history">
+            <li v-for="h in history" :key="h.id">
+              <button type="button" class="entry" @click="openEntry(h)">
+                <img v-if="h.thumb" :src="h.thumb" alt="" width="48" height="48">
+                <span><b><bdi>{{ label(h) }}</bdi></b>{{ t.types[h.type] }}<template v-if="h.at">{{ lang === 'en' ? ', ' : '، ' }}{{ dateOf(h) }}</template></span>
+              </button>
+              <button type="button" class="btn line small" @click="removeEntry(h)">{{ t.remove }}</button>
+            </li>
+          </ul>
+        </template>
+
+        <template v-else>
+          <h2>{{ t.scanTitle }}</h2>
+          <p class="note">{{ t.scanHint }}</p>
+          <div class="two">
+            <button type="button" class="btn main" @click="openCamera">{{ t.openCamera }}</button>
+            <label class="btn line"><input type="file" class="unseen" accept="image/*,.heic,.heif" @change="scanImage">{{ t.pickImage }}</label>
+          </div>
+          <div v-if="result" class="result">
+            <h3>{{ t.result }}</h3>
+            <p dir="auto">{{ result }}</p>
+            <div class="chips">
+              <button type="button" class="btn main small" @click="useResult">{{ t.use }}</button>
+              <button type="button" class="btn line small" @click="copyText(result, 'copied')">{{ t.copy }}</button>
+              <a v-if="resultLink" class="btn line small" :href="resultLink" target="_blank" rel="noopener noreferrer">{{ t.openLink }}</a>
+            </div>
+          </div>
+        </template>
+      </section>
+
+      <aside class="card preview" ref="previewBox">
+        <div class="stage" :class="{ filled: shown }">
+          <img v-if="shown" :src="shown" :alt="t.picture" :style="{ width: design.size * 1.15 + 'px' }">
+          <p v-else :class="{ bad: problem }">{{ problem ? t[problem] : t.empty }}</p>
         </div>
-      </div>
+        <template v-if="shown">
+          <p class="verdict" :class="verdict"><span>{{ t.check[verdict] }}</span><bdi dir="ltr">{{ contrast.toFixed(1) }}:1</bdi></p>
+          <p class="content"><b>{{ t.types[type] }}</b><bdi dir="auto">{{ payload.length > 120 ? payload.slice(0, 120) + '…' : payload }}</bdi></p>
+          <h2>{{ t.download }}</h2>
+          <div class="three">
+            <button type="button" class="btn main" @click="download('png')">PNG</button>
+            <button type="button" class="btn line" @click="download('jpg')">JPG</button>
+            <button type="button" class="btn line" @click="download('svg')">SVG</button>
+          </div>
+          <div class="two">
+            <button type="button" class="btn line" @click="copyImage">{{ t.copyImage }}</button>
+            <button type="button" class="btn line" @click="copyContent">{{ t.copyContent }}</button>
+          </div>
+          <h2>{{ t.share }}</h2>
+          <div class="two">
+            <button type="button" class="btn line" @click="shareTo('whatsapp')"><svg class="b" aria-hidden="true"><use href="#b-whatsapp"/></svg>WhatsApp</button>
+            <button type="button" class="btn line" @click="shareTo('telegram')"><svg class="b" aria-hidden="true"><use href="#b-telegram"/></svg>Telegram</button>
+            <button type="button" class="btn line" @click="shareTo('x')"><svg class="b" aria-hidden="true"><use href="#b-x"/></svg>Twitter</button>
+            <button type="button" class="btn line" @click="share"><svg class="i" aria-hidden="true"><use href="#i-share"/></svg>{{ t.share }}</button>
+          </div>
+        </template>
+      </aside>
+    </div>
+  </main>
 
-      <!-- DOWNLOAD BUTTONS (desktop) -->
-      <div v-if="qrUrl && !loading" class="float-in panel desktop-only-actions" style="border-radius:var(--radius);padding:14px;display:flex;flex-direction:column;gap:10px">
-        <div style="font-size:.72rem;font-weight:800;color:var(--muted)">داگرتن</div>
-        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px">
-          <button class="btn btn-g" @click="downloadPNG(true)">PNG</button>
-          <button class="btn btn-o" @click="downloadJPG(true)">JPG</button>
-          <button class="btn btn-ghost" @click="downloadSVGPlain">SVG</button>
-        </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px">
-          <button class="btn btn-c" @click="copyImage">کۆپی وێنە</button>
-          <button class="btn btn-ghost" @click="copyLink">کۆپی بەستەر</button>
-        </div>
-      </div>
+  <footer class="maker" :class="{ raised: shown && view === 'create' }">
+    <a href="https://biio.dev" target="_blank" rel="noopener" title="biio.dev">
+      <svg viewBox="0 0 64 64" width="24" height="24" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path class="bracket" d="M25 17 12.500 32 25 47M39 17 51.500 32 39 47" stroke-width="5.500"/>
+        <path stroke="currentColor" stroke-width="4.600" d="M27.500 21.500C41 29 23 35 36.500 42.500"/>
+        <path stroke="currentColor" stroke-width="4.600" opacity=".5" d="M36.500 21.500C23 29 41 35 27.500 42.500"/>
+      </svg>
+      <b dir="ltr">Bio<span>Dev</span></b>
+    </a>
+    <a href="tel:+9647704692000" dir="ltr">0770 469 2000</a>
+  </footer>
 
-      <!-- SHARE (desktop) -->
-      <div v-if="qrUrl && !loading" class="float-in panel desktop-only-actions" style="border-radius:var(--radius);padding:14px">
-        <div style="font-size:.68rem;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px">بەشکردن</div>
-        <div class="share-grid">
-          <button class="share-btn" @click="shareWhatsApp" title="WhatsApp">
-            <span>WA</span><span>WhatsApp</span>
-          </button>
-          <button class="share-btn" @click="shareTelegram" title="Telegram">
-            <span>TG</span><span>Telegram</span>
-          </button>
-          <button class="share-btn" @click="shareTwitter" title="Twitter">
-            <span>X</span><span>Twitter</span>
-          </button>
-          <button class="share-btn" @click="shareNative" title="بەشکردن">
-            <span>↗</span><span>بەشکردن</span>
-          </button>
-        </div>
-      </div>
+  <div v-if="shown && view === 'create'" class="dock">
+    <button type="button" class="btn line look" @click="toPreview(false)"><img :src="shown" alt="">{{ t.view }}</button>
+    <button type="button" class="btn main" @click="download('png')">{{ t.download }}</button>
+    <button type="button" class="btn line" @click="share">{{ t.share }}</button>
+  </div>
 
-      <!-- FOOTER -->
-      <div class="panel-soft" style="border-radius:var(--radius-sm);padding:14px 16px;text-align:center">
-        <div style="font-size:.68rem;color:var(--muted);margin-bottom:10px">
-          دروست کراوە لەلایەن
-          <span style="color:var(--primary);font-weight:800;margin:0 4px">MAHMOOD FAQE</span>
-    
-        </div>
-        <div style="display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap">
-
-          <!-- Telegram -->
-          <a href="https://t.me/mahmod_faqe" target="_blank" title="Telegram"
-             style="display:flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:50%;background:rgba(0,136,204,.15);border:1px solid rgba(0,136,204,.3);transition:all .25s;text-decoration:none"
-             onmouseover="this.style.transform='translateY(-3px)';this.style.background='rgba(0,136,204,.35)'"
-             onmouseout="this.style.transform='';this.style.background='rgba(0,136,204,.15)'">
-            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="#0088cc"><path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.894 8.221-1.97 9.28c-.145.658-.537.818-1.084.508l-3-2.21-1.447 1.394c-.16.16-.295.295-.605.295l.213-3.053 5.56-5.023c.242-.213-.054-.333-.373-.12L8.32 14.26l-2.96-.924c-.643-.204-.657-.643.136-.953l11.57-4.461c.537-.194 1.006.131.828.299z"/></svg>
-          </a>
-
-          <!-- Facebook -->
-          <a href="https://www.facebook.com/Mahmod.Faqe" target="_blank" title="Facebook"
-             style="display:flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:50%;background:rgba(24,119,242,.15);border:1px solid rgba(24,119,242,.3);transition:all .25s;text-decoration:none"
-             onmouseover="this.style.transform='translateY(-3px)';this.style.background='rgba(24,119,242,.35)'"
-             onmouseout="this.style.transform='';this.style.background='rgba(24,119,242,.15)'">
-            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="#1877f2"><path d="M24 12.073C24 5.405 18.627 0 12 0S0 5.405 0 12.073C0 18.1 4.388 23.094 10.125 24v-8.437H7.078v-3.49h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.49h-2.796V24C19.612 23.094 24 18.1 24 12.073z"/></svg>
-          </a>
-
-          <!-- WhatsApp -->
-          <a href="https://wa.me/9647704692000" target="_blank" title="WhatsApp"
-             style="display:flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:50%;background:rgba(37,211,102,.15);border:1px solid rgba(37,211,102,.3);transition:all .25s;text-decoration:none"
-             onmouseover="this.style.transform='translateY(-3px)';this.style.background='rgba(37,211,102,.35)'"
-             onmouseout="this.style.transform='';this.style.background='rgba(37,211,102,.15)'">
-            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="#25D366"><path d="M12.004 0C5.374 0 .006 5.367.006 11.997c0 2.117.554 4.103 1.522 5.83L0 24l6.335-1.507a11.964 11.964 0 0 0 5.669 1.43h.005C18.634 23.923 24 18.557 24 11.928 24 5.368 18.634 0 12.004 0zm0 21.887a9.916 9.916 0 0 1-5.058-1.383l-.362-.215-3.757.984 1.003-3.651-.236-.374a9.884 9.884 0 0 1-1.517-5.251c0-5.455 4.439-9.893 9.894-9.893 5.455 0 9.893 4.438 9.893 9.893 0 5.456-4.438 9.89-9.86 9.89zm5.422-7.403c-.297-.149-1.758-.867-2.031-.967-.272-.099-.47-.148-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.457.13-.605.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51a12.1 12.1 0 0 0-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.463 1.065 2.876 1.213 3.074.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/></svg>
-          </a>
-
-          <!-- Phone -->
-          <a href="tel:+9647507087901" title="Phone"
-             style="display:flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:50%;background:rgba(76,175,80,.15);border:1px solid rgba(76,175,80,.3);transition:all .25s;text-decoration:none"
-             onmouseover="this.style.transform='translateY(-3px)';this.style.background='rgba(76,175,80,.35)'"
-             onmouseout="this.style.transform='';this.style.background='rgba(76,175,80,.15)'">
-            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="#4CAF50"><path d="M6.62 10.79a15.053 15.053 0 0 0 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1C10.61 21 3 13.39 3 4c0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.24 1.02l-2.21 2.2z"/></svg>
-          </a>
-
-          <!-- Snapchat -->
-          <a href="https://snapchat.com/add/mahmod.faqe" target="_blank" title="Snapchat"
-             style="display:flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:50%;background:rgba(255,212,59,.15);border:1px solid rgba(255,212,59,.3);transition:all .25s;text-decoration:none"
-             onmouseover="this.style.transform='translateY(-3px)';this.style.background='rgba(255,212,59,.35)'"
-             onmouseout="this.style.transform='';this.style.background='rgba(255,212,59,.15)'">
-            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 496 512"><path fill="rgb(255,212,59)" d="M248 8C111 8 0 119 0 256s111 248 248 248 248-111 248-248S385 8 248 8zm169.5 338.9c-3.5 8.1-18.1 14-44.8 18.2-1.4 1.9-2.5 9.8-4.3 15.9-1.1 3.7-3.7 5.9-8.1 5.9h-.2c-6.2 0-12.8-2.9-25.8-2.9-17.6 0-23.7 4-37.4 13.7-14.5 10.3-28.4 19.1-49.2 18.2-21 1.6-38.6-11.2-48.5-18.2-13.8-9.7-19.8-13.7-37.4-13.7-12.5 0-20.4 3.1-25.8 3.1-5.4 0-7.5-3.3-8.3-6-1.8-6.1-2.9-14.1-4.3-16-13.8-2.1-44.8-7.5-45.5-21.4-.2-3.6 2.3-6.8 5.9-7.4 46.3-7.6 67.1-55.1 68-57.1 0-.1.1-.2.2-.3 2.5-5 3-9.2 1.6-12.5-3.4-7.9-17.9-10.7-24-13.2-15.8-6.2-18-13.4-17-18.3 1.6-8.5 14.4-13.8 21.9-10.3 5.9 2.8 11.2 4.2 15.7 4.2 3.3 0 5.5-.8 6.6-1.4-1.4-23.9-4.7-58 3.8-77.1C183.1 100 230.7 96 244.7 96c.6 0 6.1-.1 6.7-.1 34.7 0 68 17.8 84.3 54.3 8.5 19.1 5.2 53.1 3.8 77.1 1.1.6 2.9 1.3 5.7 1.4 4.3-.2 9.2-1.6 14.7-4.2 4-1.9 9.6-1.6 13.6 0 6.3 2.3 10.3 6.8 10.4 11.9.1 6.5-5.7 12.1-17.2 16.6-1.4.6-3.1 1.1-4.9 1.7-6.5 2.1-16.4 5.2-19 11.5-1.4 3.3-.8 7.5 1.6 12.5.1.1.1.2.2.3.9 2 21.7 49.5 68 57.1 4 1 7.1 5.5 4.9 10.8z"/></svg>
-          </a>
-
-          <!-- TikTok -->
-          <a href="https://www.tiktok.com/@mahmod.faqe" target="_blank" title="TikTok"
-             style="display:flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);transition:all .25s;text-decoration:none"
-             onmouseover="this.style.transform='translateY(-3px)';this.style.background='rgba(255,255,255,.25)'"
-             onmouseout="this.style.transform='';this.style.background='rgba(255,255,255,.1)'">
-            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"><path fill="currentColor" d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.33-6.34V8.69a8.18 8.18 0 0 0 4.78 1.52V6.75a4.85 4.85 0 0 1-1.01-.06z"/></svg>
-          </a>
-
-        </div>
-      </div>
+  <div v-if="camera" class="camera" role="dialog" aria-modal="true" :aria-label="t.scanTitle" @click.self="closeCamera">
+    <div class="card">
+      <div class="head"><h2>{{ t.scanTitle }}</h2><button type="button" class="btn line square" :aria-label="t.close" @click="closeCamera"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+      <video ref="video" playsinline muted></video>
+      <p class="note">{{ camera === 'on' ? t.aim : t.opening }}</p>
     </div>
   </div>
 
-  <!-- CAMERA MODAL -->
-  <div class="modal-ov" v-if="showScanModal" @click.self="closeScan">
-    <div class="modal-box">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:15px">
-        <h3 style="font-weight:800;font-size:.95rem;color:var(--text2)">خوێندنەوەی QR</h3>
-        <button class="btn btn-sm" style="background:rgba(239,68,68,.2);color:#f87171;border:1px solid rgba(239,68,68,.2)" @click="closeScan">✕</button>
-      </div>
-      <div class="scan-overlay" style="border-radius:var(--radius-sm);overflow:hidden;position:relative">
-        <video ref="videoEl" class="scan-video" autoplay playsinline muted></video>
-        <div class="scan-line" v-if="scanning"></div>
-      </div>
-      <canvas ref="videoCanvas" style="display:none"></canvas>
-      <div v-if="scanStatus" style="margin-top:10px;font-size:.78rem;text-align:center;color:var(--text2);font-weight:700">{{scanStatus}}</div>
-      <div v-if="scanResult" class="float-in" style="margin-top:10px;background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.3);border-radius:var(--radius-sm);padding:12px">
-        <div style="font-size:.68rem;color:#10b981;font-weight:800;text-transform:uppercase;margin-bottom:5px">✓ دۆزرایەوە!</div>
-        <div style="font-size:.82rem;word-break:break-all;color:var(--text)">{{scanResult}}</div>
-        <button class="btn btn-sm btn-g" style="margin-top:9px" @click="copyScanResult">کۆپی بکە</button>
-      </div>
-      <p style="font-size:.68rem;color:var(--muted);text-align:center;margin-top:10px">QR کۆدەکە ئامادەبکە و چاوەڕێ بکە</p>
-    </div>
-  </div>
-
-  <!-- MOBILE DOCK -->
-  <div class="mobile-dock" v-if="qrUrl && !loading">
-    <div class="mobile-dock-inner">
-      <button type="button" class="btn btn-g" @click="downloadPNG(true)">داگرتن</button>
-      <button type="button" class="btn btn-c" @click="shareNative">بەشکردن</button>
-      <button type="button" class="btn btn-ghost" @click="scrollToPreview">بینین</button>
-    </div>
-  </div>
-
+  <p class="toast" role="status" :class="{ on: toast }">{{ toast }}</p>
 </div>
-
-<script>
-// ── PWA: standalone detect + auto-update ──
-(function setupPwaLifecycle(){
-  const standalone =
-    window.matchMedia('(display-mode: standalone)').matches ||
-    window.matchMedia('(display-mode: fullscreen)').matches ||
-    window.matchMedia('(display-mode: minimal-ui)').matches ||
-    window.navigator.standalone === true;
-  if (standalone) document.documentElement.classList.add('standalone');
-  window.__qrStandalone = standalone;
-
-  if (!('serviceWorker' in navigator)) return;
-
-  let hasController = !!navigator.serviceWorker.controller;
-  let refreshing = false;
-  navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (!hasController) {
-      hasController = true;
-      return;
-    }
-    if (refreshing) return;
-    refreshing = true;
-    location.reload();
-  });
-
-  const register = async () => {
-    try {
-      const reg = await navigator.serviceWorker.register('./sw.js', { scope: './' });
-      const check = () => { reg.update().catch(() => {}); };
-      check();
-      document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'visible') check();
-      });
-      window.addEventListener('focus', check);
-      setInterval(check, 60 * 60 * 1000);
-
-      reg.addEventListener('updatefound', () => {
-        const nw = reg.installing;
-        if (!nw) return;
-        nw.addEventListener('statechange', () => {
-          if (nw.state === 'installed' && navigator.serviceWorker.controller) {
-            nw.postMessage({ type: 'SKIP_WAITING' });
-          }
-        });
-      });
-      if (reg.waiting) reg.waiting.postMessage({ type: 'SKIP_WAITING' });
-    } catch (_) {}
-  };
-
-  if (document.readyState === 'complete') register();
-  else window.addEventListener('load', register);
-})();
-
-
-const {createApp,ref,reactive,computed,watch,onMounted,onUnmounted,nextTick} = Vue;
-
-createApp({
-  setup(){
-    const tab = ref('url');
-    const lightTheme = ref(true);
-    const loading = ref(false);
-    const error = ref(false);
-    const qrUrl = ref('');
-    const videoEl = ref(null);
-    const videoCanvas = ref(null);
-    const scanCanvas = ref(null);
-    const showScanModal = ref(false);
-    const scanResult = ref('');
-    const scanStatus = ref('');
-    const scanning = ref(false);
-    const caption = ref('');
-    const logoDataUrl = ref('');
-    const logoSize = ref(24);
-    const logoShape = ref('rounded');
-    const logoDragging = ref(false);
-    const logoFileInput = ref(null);
-    const showPass = ref(false);
-    const designOpen = ref(false);
-    const urlInput = ref(null);
-    const tabsEl = ref(null);
-    const previewEl = ref(null);
-    const size = ref(220);
-    const frameType = ref('modern');
-    const darkColor = ref('#000000');
-    const lightColor = ref('#ffffff');
-    const ecc = ref('M');
-    const history = ref([]);
-    const pwaReady = ref(false);
-    const pwaInstalled = ref(false);
-    const selTemplate = ref('');
-    const selScheme = ref('classic');
-    let mediaStream = null, debTimer = null, deferredPrompt = null, scanInterval = null;
-    let suppressRegen = false;
-    const lastBuilt = ref('');
-
-    const inputs = reactive({
-      text:'', url:'',
-      ssid:'', wpass:'', wsec:'WPA',
-      vcName:'', vcOrg:'', vcPhone:'', vcEmail:'', vcWeb:'', vcAddr:'', vcBday:'',
-      lat:'', lng:'', mapName:'',
-      eTo:'', eSubj:'', eBody:'',
-      smsTo:'', smsBody:'',
-      phone:''
-    });
-
-    const frames = [
-      {id:'none', name:'بەبێ'},
-      {id:'modern', name:'مۆدێرن'},
-      {id:'elegant', name:'جوان'},
-      {id:'classic', name:'کلاسیک'},
-      {id:'rounded', name:'خولاو'},
-      {id:'shadow', name:'سێبەر'},
-      {id:'soft', name:'نەرم'},
-      {id:'paper', name:'کاغەز'},
-      {id:'gold', name:'زێڕ'},
-      {id:'rose', name:'گوڵ'},
-      {id:'neon', name:'نیۆن'},
-      {id:'cosmic', name:'ئاسمان'},
-      {id:'gradient', name:'گرادیێنت'},
-      {id:'polaroid', name:'پۆلارۆید', adv:true},
-      {id:'ticket', name:'بلیت', adv:true},
-      {id:'glass', name:'شووشە', adv:true},
-      {id:'marble', name:'مەڕمەڕ', adv:true},
-      {id:'film', name:'فیلم', adv:true},
-      {id:'badge', name:'نیشان', adv:true},
-      {id:'corner', name:'گۆشە', adv:true},
-      {id:'mesh', name:'تۆڕ', adv:true},
-      {id:'ink', name:'مەرەکەب', adv:true},
-      {id:'aurora', name:'شەفەق', adv:true},
-      {id:'stamp', name:'مۆر', adv:true},
-      {id:'metal', name:'کانزا', adv:true},
-      {id:'folio', name:'دەفتەر', adv:true},
-      {id:'hologram', name:'هۆلۆگرام', adv:true},
-    ];
-
-    const stats = computed(()=>{
-      const today = todayKey();
-      const todayCount = history.value.filter(h=>(h.dateKey||h.date)===today || h.date===today).length;
-      const types = [...new Set(history.value.map(h=>h.type))].length;
-      return { total: history.value.length, today: todayCount, types };
-    });
-
-    const currentTabLabel = computed(()=>{
-      const m = {text:'تێکست',url:'بەستەر',wifi:'WiFi',vcard:'کارتی پەیوەندی',maps:'نەخشە',email:'ئیمەیڵ',sms:'SMS',phone:'تەلەفۆن'};
-      return m[tab.value] || tab.value;
-    });
-
-    const currentFrameLabel = computed(()=>{
-      const f = frames.find(x=>x.id===frameType.value);
-      return f ? f.name : frameType.value;
-    });
-
-    const colorSchemes = [
-      {id:'classic',name:'کلاسیک',dark:'#000000',light:'#ffffff'},
-      {id:'teal',name:'تیل',dark:'#134e4a',light:'#f0fdfa'},
-      {id:'ocean',name:'دەریا',dark:'#0c4a6e',light:'#e0f2fe'},
-      {id:'forest',name:'دارستان',dark:'#14532d',light:'#f0fdf4'},
-      {id:'slate',name:'بەرد',dark:'#1e293b',light:'#f8fafc'},
-      {id:'fire',name:'ئاگر',dark:'#7f1d1d',light:'#fff7ed'},
-      {id:'night',name:'شەو',dark:'#111827',light:'#f3f4f6'},
-      {id:'gold',name:'زێڕ',dark:'#78350f',light:'#fffbeb'},
-      {id:'rose',name:'گوڵ',dark:'#881337',light:'#fff1f2'},
-      {id:'indigo',name:'نیلی',dark:'#312e81',light:'#eef2ff'},
-      {id:'cyber',name:'دیجیتاڵ',dark:'#155e75',light:'#cffafe'},
-      {id:'mono',name:'خۆڵەمێشی',dark:'#374151',light:'#f9fafb'},
-    ];
-
-    const currentSchemeLabel = computed(()=>{
-      if(selScheme.value === 'custom') return 'دەستی';
-      const s = colorSchemes.find(x=>x.id===selScheme.value);
-      return s ? s.name : 'دەستی';
-    });
-
-    function hexToRgb(hex){
-      const h = String(hex||'').replace('#','').trim();
-      if(h.length === 3){
-        return [
-          parseInt(h[0]+h[0],16),
-          parseInt(h[1]+h[1],16),
-          parseInt(h[2]+h[2],16)
-        ];
-      }
-      if(h.length !== 6) return [0,0,0];
-      return [parseInt(h.slice(0,2),16), parseInt(h.slice(2,4),16), parseInt(h.slice(4,6),16)];
-    }
-    function relLuminance(hex){
-      const [r,g,b] = hexToRgb(hex).map(v=>{
-        const c = v/255;
-        return c <= 0.03928 ? c/12.92 : Math.pow((c+0.055)/1.055, 2.4);
-      });
-      return 0.2126*r + 0.7152*g + 0.0722*b;
-    }
-    function contrastRatio(a,b){
-      const L1 = relLuminance(a), L2 = relLuminance(b);
-      const hi = Math.max(L1,L2), lo = Math.min(L1,L2);
-      return (hi + 0.05) / (lo + 0.05);
-    }
-    const contrastValue = computed(()=> contrastRatio(darkColor.value, lightColor.value));
-    const contrastOk = computed(()=> contrastValue.value >= 4.5);
-    const contrastRatioText = computed(()=> contrastValue.value.toFixed(1) + ':1');
-
-    const templates = [
-      {id:'biz',icon:'B',name:'بیزنس',tab:'url',data:{url:'https://yourwebsite.com'},caption:'وێبسایتمان سەردان بکە'},
-      {id:'wifi_home',icon:'W',name:'WiFi ماڵ',tab:'wifi',data:{ssid:'HomeWiFi',wsec:'WPA'},caption:'بەخێربێی! WiFiمان بەکاربهێنە'},
-      {id:'contact',icon:'C',name:'پەیوەندی',tab:'vcard',data:{vcName:'ناوت',vcPhone:'+964'},caption:'زانیاریم پارێزگاری بکە'},
-      {id:'restaurant',icon:'R',name:'ڕێستۆران',tab:'url',data:{url:'https://menu.restaurant.com'},caption:'مینیۆی ئێمە ببینە'},
-      {id:'event',icon:'E',name:'ئیڤێنت',tab:'url',data:{url:'https://event.com'},caption:'تۆمار بکە!'},
-      {id:'social',icon:'S',name:'سۆشیال',tab:'url',data:{url:'https://linktr.ee/'},caption:'بەستەرەکانم ببینە'},
-      {id:'location',icon:'M',name:'شوێن',tab:'maps',data:{lat:'36.1901',lng:'44.0091',mapName:'سلێمانی'},caption:'شوێنمان بدۆزەرەوە'},
-      {id:'email_tpl',icon:'@',name:'ئیمەیڵ',tab:'email',data:{eTo:'info@company.com',eSubj:'پرسیار'},caption:'ئیمەیڵمان بنێرە'},
-    ];
-
-    function isStandaloneApp(){
-      return !!(window.__qrStandalone ||
-        window.matchMedia('(display-mode: standalone)').matches ||
-        window.matchMedia('(display-mode: fullscreen)').matches ||
-        window.matchMedia('(display-mode: minimal-ui)').matches ||
-        window.navigator.standalone === true);
-    }
-
-    function syncThemeColor(){
-      const color = lightTheme.value ? '#0f766e' : '#0b1220';
-      document.querySelectorAll('meta[name="theme-color"]').forEach((m)=> m.setAttribute('content', color));
-    }
-
-    function toggleTheme(){
-      lightTheme.value = !lightTheme.value;
-      document.body.classList.toggle('dark', !lightTheme.value);
-      syncThemeColor();
-    }
-
-    function setTab(id){
-      tab.value = id;
-      nextTick(()=>{
-        const root = tabsEl.value;
-        if(!root) return;
-        const active = root.querySelector('.tab.on');
-        if(active && active.scrollIntoView){
-          active.scrollIntoView({behavior:'smooth', inline:'center', block:'nearest'});
-        }
-      });
-    }
-
-    function scrollToPreview(){
-      const el = previewEl.value;
-      if(el && el.scrollIntoView){
-        el.scrollIntoView({behavior:'smooth', block:'start'});
-      }
-    }
-
-    function buildData(){
-      switch(tab.value){
-        case 'text': return inputs.text.trim();
-        case 'url': {
-          let u = inputs.url.trim();
-          if(u && !/^https?:\/\//i.test(u) && !/^mailto:/i.test(u)) u = 'https://' + u;
-          return u;
-        }
-        case 'wifi': {
-          const esc = (s)=>String(s||'').replace(/([\\;,"])/g,'\\$1');
-          return `WIFI:T:${inputs.wsec||'nopass'};S:${esc(inputs.ssid)};P:${esc(inputs.wpass)};H:false;;`;
-        }
-        case 'vcard': {
-          const lines = ['BEGIN:VCARD','VERSION:3.0'];
-          if(inputs.vcName)  lines.push(`FN:${inputs.vcName}`);
-          if(inputs.vcOrg)   lines.push(`ORG:${inputs.vcOrg}`);
-          if(inputs.vcPhone) lines.push(`TEL:${inputs.vcPhone}`);
-          if(inputs.vcEmail) lines.push(`EMAIL:${inputs.vcEmail}`);
-          if(inputs.vcWeb)   lines.push(`URL:${inputs.vcWeb}`);
-          if(inputs.vcAddr)  lines.push(`ADR:;;${inputs.vcAddr};;;;`);
-          if(inputs.vcBday)  lines.push(`BDAY:${inputs.vcBday.replace(/-/g,'')}`);
-          lines.push('END:VCARD');
-          return lines.join('\n');
-        }
-        case 'maps': {
-          if(!inputs.lat || !inputs.lng) return '';
-          return `https://maps.google.com/?q=${inputs.lat},${inputs.lng}${inputs.mapName?'&query='+encodeURIComponent(inputs.mapName):''}`;
-        }
-        case 'email': {
-          if(!inputs.eTo) return '';
-          let s = `mailto:${inputs.eTo}`;
-          const p = [];
-          if(inputs.eSubj) p.push('subject='+encodeURIComponent(inputs.eSubj));
-          if(inputs.eBody) p.push('body='+encodeURIComponent(inputs.eBody));
-          if(p.length) s += '?' + p.join('&');
-          return s;
-        }
-        case 'sms': {
-          if(!inputs.smsTo) return '';
-          return `sms:${inputs.smsTo}${inputs.smsBody?'?body='+encodeURIComponent(inputs.smsBody):''}`;
-        }
-        case 'phone': return inputs.phone ? `tel:${inputs.phone}` : '';
-        default: return '';
-      }
-    }
-
-    function looksLikeDomain(s){
-      return /^[a-z0-9.-]+\.[a-z]{2,}([\/?#].*)?$/i.test(String(s||'').trim());
-    }
-    function isValidUrl(s){
-      try{
-        const raw = String(s||'').trim();
-        if(!raw) return false;
-        new URL(/^https?:\/\//i.test(raw) ? raw : 'https://'+raw);
-        return true;
-      }catch{return false;}
-    }
-    const canGenerate = computed(()=>!!buildData());
-    async function pasteUrl(){
-      try{
-        const txt = await navigator.clipboard.readText();
-        if(txt){ inputs.url = txt.trim(); showToast('✓ لکێنرا'); }
-      }catch{ showToast('× نەتوانرا کلیپبۆرد بخوێنرێتەوە'); }
-    }
-    function prefixUrl(p){
-      let u = (inputs.url||'').trim();
-      if(!u){ inputs.url = p; return; }
-      u = u.replace(/^https?:\/\//i,'');
-      if(p.includes('wa.me') || p.includes('t.me')){
-        inputs.url = p + u.replace(/^wa\.me\/|^t\.me\//i,'');
-      } else {
-        inputs.url = p + u;
-      }
-    }
-
-    function todayKey(){
-      const d = new Date();
-      return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-    }
-
-    function effectiveEcc(){
-      // Logo needs higher error correction so scanners still read the code
-      return logoDataUrl.value ? 'H' : ecc.value;
-    }
-
-    function makeQr(data){
-      if(typeof qrcode === 'undefined') throw new Error('qrcode missing');
-      // UTF-8 for Kurdish / Arabic text
-      if(qrcode.stringToBytesFuncs && qrcode.stringToBytesFuncs['UTF-8']){
-        qrcode.stringToBytes = qrcode.stringToBytesFuncs['UTF-8'];
-      }
-      const qr = qrcode(0, effectiveEcc());
-      qr.addData(data);
-      qr.make();
-      return qr;
-    }
-
-    function qrTargetPx(){
-      return Math.min(Math.max(size.value, 150) * 4, 1200);
-    }
-
-    function renderQrCanvas(data){
-      const qr = makeQr(data);
-      const count = qr.getModuleCount();
-      const margin = 2;
-      const target = qrTargetPx();
-      const cell = Math.max(2, Math.floor(target / (count + margin * 2)));
-      const dim = (count + margin * 2) * cell;
-      const canvas = document.createElement('canvas');
-      canvas.width = dim;
-      canvas.height = dim;
-      const ctx = canvas.getContext('2d');
-      ctx.fillStyle = lightColor.value || '#ffffff';
-      ctx.fillRect(0, 0, dim, dim);
-      ctx.fillStyle = darkColor.value || '#000000';
-      for(let r = 0; r < count; r++){
-        for(let c = 0; c < count; c++){
-          if(qr.isDark(r, c)){
-            ctx.fillRect((c + margin) * cell, (r + margin) * cell, cell, cell);
-          }
-        }
-      }
-      return { canvas, qr, cell, margin, count, dim };
-    }
-
-    function removeEdgeBackground(drawable, w, h){
-      // تەنها پاشبنەمای پەیوەست بە لێوار — ناوەڕۆکی وێنە ناخرێتە مەترسییەوە
-      const tw = Math.max(1, Math.round(w || drawable.naturalWidth || drawable.width || 256));
-      const th = Math.max(1, Math.round(h || drawable.naturalHeight || drawable.height || 256));
-      const c = document.createElement('canvas');
-      c.width = tw; c.height = th;
-      const ctx = c.getContext('2d', { willReadFrequently: true });
-      ctx.clearRect(0, 0, tw, th);
-      ctx.drawImage(drawable, 0, 0, tw, th);
-      let img;
-      try { img = ctx.getImageData(0, 0, tw, th); }
-      catch(_){ return c; }
-      const d = img.data;
-      const [lr, lg, lb] = hexToRgb(lightColor.value || '#ffffff');
-      const isBg = (p)=>{
-        const i = p * 4;
-        const a = d[i+3];
-        if(a < 10) return true;
-        const r = d[i], g = d[i+1], b = d[i+2];
-        const maxc = Math.max(r,g,b), minc = Math.min(r,g,b);
-        if(maxc >= 248 && (maxc - minc) <= 14) return true;
-        if(Math.abs(r-lr) <= 14 && Math.abs(g-lg) <= 14 && Math.abs(b-lb) <= 14 && maxc >= 240) return true;
-        return false;
-      };
-      const seen = new Uint8Array(tw * th);
-      const stack = [];
-      const seed = (x, y)=>{
-        if(x < 0 || y < 0 || x >= tw || y >= th) return;
-        const p = y * tw + x;
-        if(seen[p] || !isBg(p)) return;
-        seen[p] = 1;
-        stack.push(p);
-      };
-      for(let x = 0; x < tw; x++){ seed(x, 0); seed(x, th - 1); }
-      for(let y = 0; y < th; y++){ seed(0, y); seed(tw - 1, y); }
-      while(stack.length){
-        const p = stack.pop();
-        d[p * 4 + 3] = 0;
-        const x = p % tw, y = (p / tw) | 0;
-        seed(x + 1, y); seed(x - 1, y); seed(x, y + 1); seed(x, y - 1);
-      }
-      ctx.putImageData(img, 0, 0);
-      return c;
-    }
-
-    function prepareLogoLayer(drawable, box){
-      const srcW = Math.max(1, drawable.naturalWidth || drawable.width || box);
-      const srcH = Math.max(1, drawable.naturalHeight || drawable.height || box);
-      const clean = removeEdgeBackground(drawable, srcW, srcH);
-      const fit = Math.min(box / srcW, box / srcH);
-      const dw = Math.max(1, Math.round(srcW * fit));
-      const dh = Math.max(1, Math.round(srcH * fit));
-      const layer = document.createElement('canvas');
-      layer.width = box; layer.height = box;
-      const lctx = layer.getContext('2d');
-      lctx.imageSmoothingEnabled = true;
-      lctx.imageSmoothingQuality = 'high';
-      lctx.clearRect(0, 0, box, box);
-      lctx.drawImage(clean, (box - dw) / 2, (box - dh) / 2, dw, dh);
-
-      // کەمێک کۆنتراست بۆ دیارتر بوون
-      try{
-        const data = lctx.getImageData(0, 0, box, box);
-        const px = data.data;
-        for(let i = 0; i < px.length; i += 4){
-          if(px[i+3] < 12) continue;
-          px[i]   = Math.min(255, Math.max(0, Math.round((px[i]   - 128) * 1.08 + 128)));
-          px[i+1] = Math.min(255, Math.max(0, Math.round((px[i+1] - 128) * 1.08 + 128)));
-          px[i+2] = Math.min(255, Math.max(0, Math.round((px[i+2] - 128) * 1.08 + 128)));
-          if(px[i+3] > 40) px[i+3] = Math.min(255, Math.round(px[i+3] * 1.06));
-        }
-        lctx.putImageData(data, 0, 0);
-      } catch(_){}
-      return layer;
-    }
-
-    function bakeLogoOntoCanvas(canvas){
-      return new Promise((resolve)=>{
-        const srcLogo = logoDataUrl.value;
-        if(!srcLogo){ resolve(canvas); return; }
-        const logoImg = new Image();
-        logoImg.onload = ()=>{
-          try{
-            // وێنە گۆڕدرا لەکاتی بارکردن — ئەم وەشانە پشتگوێ بخە
-            if(logoDataUrl.value !== srcLogo){ resolve(canvas); return; }
-            const ctx = canvas.getContext('2d');
-            ctx.imageSmoothingEnabled = true;
-            ctx.imageSmoothingQuality = 'high';
-            const dim = canvas.width;
-            const ratio = Math.min(32, Math.max(14, Number(logoSize.value) || 24)) / 100;
-            const lSize = Math.round(dim * ratio);
-            const cx = dim / 2;
-            const cy = dim / 2;
-            const lx = Math.round(cx - lSize / 2);
-            const ly = Math.round(cy - lSize / 2);
-            const shape = logoShape.value || 'rounded';
-            const imgR = shape === 'circle' ? lSize / 2
-              : shape === 'square' ? Math.max(2, Math.round(lSize * 0.06))
-              : Math.round(lSize * 0.16);
-
-            const layer = prepareLogoLayer(logoImg, lSize);
-            const halo = Math.max(5, Math.round(lSize * 0.09));
-
-            ctx.save();
-            roundRect(ctx, lx - 2, ly - 2, lSize + 4, lSize + 4, imgR + 2);
-            ctx.clip();
-
-            // هالۆی نەرم بە شێوەی خودی وێنە — بێ چوارگۆشەی سپی
-            ctx.shadowColor = 'rgba(255,255,255,0.95)';
-            ctx.shadowBlur = halo;
-            ctx.drawImage(layer, lx, ly, lSize, lSize);
-            ctx.shadowBlur = Math.max(3, halo * 0.45);
-            ctx.shadowColor = 'rgba(255,255,255,0.75)';
-            ctx.drawImage(layer, lx, ly, lSize, lSize);
-
-            // وێنەی سەرەکی تیژ
-            ctx.shadowColor = 'transparent';
-            ctx.shadowBlur = 0;
-            ctx.drawImage(layer, lx, ly, lSize, lSize);
-            ctx.restore();
-          } catch(e){ console.error(e); }
-          resolve(canvas);
-        };
-        logoImg.onerror = ()=>resolve(canvas);
-        logoImg.src = srcLogo;
-      });
-    }
-
-    let genToken = 0;
-    async function generateQR(){
-      const data = buildData();
-      if(!data){ showToast('زانیاری بنووسە'); return; }
-      clearTimeout(debTimer);
-      const token = ++genToken;
-      lastBuilt.value = data;
-      loading.value = true;
-      error.value = false;
-      try{
-        const { canvas } = renderQrCanvas(data);
-        await bakeLogoOntoCanvas(canvas);
-        if(token !== genToken) return; // وەشانی کۆن — loading لای نوێ دەمێنێتەوە
-        const dataUrl = canvas.toDataURL('image/png');
-        qrUrl.value = dataUrl;
-        loading.value = false;
-        error.value = false;
-        saveHist(data, dataUrl);
-        if(window.matchMedia('(max-width:799px)').matches){
-          nextTick(()=> setTimeout(scrollToPreview, 120));
-        }
-      } catch(err){
-        if(token !== genToken) return;
-        console.error(err);
-        loading.value = false;
-        error.value = true;
-        qrUrl.value = '';
-        showToast('× دروستکردنی QR سەرکەوتوو نەبوو');
-      }
-    }
-
-    function schedRegen(){
-      if(suppressRegen) return;
-      clearTimeout(debTimer);
-      debTimer = setTimeout(()=>{ if(buildData()) generateQR(); }, 380);
-    }
-    watch([size, darkColor, lightColor, ecc, logoDataUrl, logoSize, logoShape], schedRegen);
-    watch(inputs, schedRegen, { deep:true });
-    watch(caption, ()=>{ /* caption is export-only overlay; no regen needed */ });
-    watch(logoDataUrl, (v)=>{
-      if(!v || ecc.value === 'H') return;
-      // ecc بگۆڕە بێ دووبارەکردنەوەی خۆکار (logoDataUrl خۆی regen دەکات)
-      suppressRegen = true;
-      ecc.value = 'H';
-      suppressRegen = false;
-      showToast('پاراستن بۆ لۆگۆ کرا بە H');
-    });
-
-    function resetDesign(){
-      size.value = 220; frameType.value = 'modern';
-      darkColor.value = '#000000'; lightColor.value = '#ffffff';
-      ecc.value = 'M'; caption.value = ''; logoDataUrl.value = ''; logoSize.value = 24; logoShape.value = 'rounded';
-      applyScheme(colorSchemes[0]);
-      showToast('✓ دیزاین ڕیسێت کرا');
-    }
-
-    function setFrame(id){
-      frameType.value = id;
-    }
-
-    function applyScheme(s){
-      selScheme.value = s.id;
-      darkColor.value = s.dark;
-      lightColor.value = s.light;
-    }
-
-    function markCustomColors(){
-      const match = colorSchemes.find(s =>
-        s.dark.toLowerCase() === String(darkColor.value).toLowerCase() &&
-        s.light.toLowerCase() === String(lightColor.value).toLowerCase()
-      );
-      selScheme.value = match ? match.id : 'custom';
-    }
-
-    function swapColors(){
-      const d = darkColor.value;
-      darkColor.value = lightColor.value;
-      lightColor.value = d;
-      markCustomColors();
-      showToast('✓ ڕەنگەکان گۆڕدران');
-    }
-
-    function invertColors(){
-      const flip = (hex)=>{
-        const [r,g,b] = hexToRgb(hex);
-        const to = (n)=> n.toString(16).padStart(2,'0');
-        return '#' + to(255-r) + to(255-g) + to(255-b);
-      };
-      darkColor.value = flip(darkColor.value);
-      lightColor.value = flip(lightColor.value);
-      markCustomColors();
-      showToast('✓ ڕەنگەکان پێچەوانە کران');
-    }
-
-    function applyTemplate(t){
-      selTemplate.value = t.id;
-      tab.value = t.tab;
-      Object.assign(inputs, t.data);
-      if(t.caption) caption.value = t.caption;
-      showToast(`✓ قاڵبی "${t.name}" هەڵبژێردرا`);
-    }
-
-    const IMAGE_EXT_RE = /\.(png|jpe?g|jfif|gif|webp|svg|bmp|tif|tiff|avif|ico|heic|heif|heics)$/i;
-    const HEIC_EXT_RE = /\.(heic|heif|heics)$/i;
-    const HEIC_MIME_RE = /^image\/(heic|heif|heic-sequence|heif-sequence)$/i;
-    let heic2anyLoader = null;
-
-    function isHeicLike(f){
-      if(!f) return false;
-      if(f.type && HEIC_MIME_RE.test(f.type)) return true;
-      return HEIC_EXT_RE.test(f.name || '');
-    }
-    function isImageFile(f){
-      if(!f) return false;
-      // iPhone/Photos sometimes send empty MIME — trust extension too
-      if(f.type && (f.type.startsWith('image/') || f.type === 'application/octet-stream')){
-        if(f.type === 'application/octet-stream') return IMAGE_EXT_RE.test(f.name || '') || isHeicLike(f);
-        return true;
-      }
-      if(!f.type) return IMAGE_EXT_RE.test(f.name || '');
-      return IMAGE_EXT_RE.test(f.name || '');
-    }
-    function pickLogo(){
-      if(logoFileInput.value) logoFileInput.value.click();
-    }
-    function clearLogo(){
-      logoDataUrl.value = '';
-      showToast('وێنە لابرا');
-      if(buildData()) schedRegen();
-    }
-    function readAsDataURL(blob){
-      return new Promise((resolve, reject)=>{
-        const r = new FileReader();
-        r.onload = ()=> resolve(r.result);
-        r.onerror = ()=> reject(new Error('read'));
-        r.readAsDataURL(blob);
-      });
-    }
-    function loadHtmlImage(url){
-      return new Promise((resolve, reject)=>{
-        const img = new Image();
-        img.onload = ()=> resolve(img);
-        img.onerror = ()=> reject(new Error('decode'));
-        img.src = url;
-      });
-    }
-    function ensureHeic2Any(){
-      if(window.heic2any) return Promise.resolve(window.heic2any);
-      if(heic2anyLoader) return heic2anyLoader;
-      heic2anyLoader = new Promise((resolve, reject)=>{
-        const s = document.createElement('script');
-        s.src = 'https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js';
-        s.async = true;
-        s.onload = ()=>{
-          if(window.heic2any) resolve(window.heic2any);
-          else reject(new Error('heic'));
-        };
-        s.onerror = ()=>{ heic2anyLoader = null; reject(new Error('heic-cdn')); };
-        document.head.appendChild(s);
-      });
-      return heic2anyLoader;
-    }
-    async function convertHeicToPngBlob(file){
-      showToast('گۆڕینی وێنەی ئایفۆن...');
-      const heic2any = await ensureHeic2Any();
-      const out = await heic2any({ blob: file, toType: 'image/png', quality: 0.92 });
-      return Array.isArray(out) ? out[0] : out;
-    }
-    function rasterizeDrawable(drawable, w, h){
-      const side = 768;
-      const iw = w || drawable.naturalWidth || drawable.width || side;
-      const ih = h || drawable.naturalHeight || drawable.height || side;
-      const clean = removeEdgeBackground(drawable, iw, ih);
-      const c = document.createElement('canvas');
-      c.width = side; c.height = side;
-      const ctx = c.getContext('2d');
-      ctx.imageSmoothingEnabled = true;
-      ctx.imageSmoothingQuality = 'high';
-      ctx.clearRect(0,0,side,side);
-      const pad = side * 0.03;
-      const scale = Math.min((side - pad*2) / iw, (side - pad*2) / ih);
-      const dw = Math.max(1, iw * scale);
-      const dh = Math.max(1, ih * scale);
-      ctx.drawImage(clean, (side - dw)/2, (side - dh)/2, dw, dh);
-      return c.toDataURL('image/png');
-    }
-    async function decodeLogoBlob(blob, preferHeic){
-      const { drawable, w, h, cleanup } = await decodeToDrawable(blob, preferHeic);
-      try{
-        return rasterizeDrawable(drawable, w, h);
-      } finally {
-        cleanup();
-      }
-    }
-    async function readLogoFile(f){
-      if(!isImageFile(f)){ showToast('تەنها وێنە قبوڵە (PNG / JPG / HEIC / …)'); return; }
-      // ئایفۆن وێنەی گەورە دەنێرێت؛ دوای نۆرمالایز دەبێتە 512px
-      if(f.size > 20 * 1024 * 1024){ showToast('وێنەکە زۆر گەورەیە (زۆرینە 20MB)'); return; }
-      try{
-        const dataUrl = await decodeLogoBlob(f, isHeicLike(f));
-        suppressRegen = true;
-        if(ecc.value !== 'H') ecc.value = 'H';
-        logoDataUrl.value = dataUrl;
-        suppressRegen = false;
-        showToast(canGenerate.value ? '✓ وێنە خرایە ناو QR' : '✓ وێنە دانرا — بەستەر بنووسە');
-        if(buildData()) schedRegen();
-      } catch(err){
-        suppressRegen = false;
-        console.error(err);
-        if(isHeicLike(f)){
-          showToast('× وێنەی HEIC نەخوێندرایەوە — لە Photos وەک JPEG پاشەکەوت بکە');
-        } else {
-          showToast('× خوێندنەوەی وێنە سەرکەوتوو نەبوو');
-        }
-      }
-    }
-    function uploadLogo(e){
-      const f = e.target.files && e.target.files[0];
-      if(f) readLogoFile(f);
-      e.target.value = '';
-    }
-    function onLogoDrop(e){
-      logoDragging.value = false;
-      const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
-      if(f) readLogoFile(f);
-    }
-
-    // ── FRAME STYLES for canvas rendering ──
-    const frameStyles = {
-      none:      { pad:0,  bg:null,        radius:0,  border:null, shadow:null },
-      modern:    { pad:20, bg:'#ffffff',    radius:16, border:null, shadow:'rgba(0,0,0,0.45)' },
-      elegant:   { pad:20, bg:'#ffffff',    radius:14, border:{w:2,c:'#0f766e'}, shadow:'rgba(15,118,110,0.22)' },
-      classic:   { pad:20, bg:'#ffffff',    radius:4,  border:{w:7,c:'#1f2937'}, shadow:null },
-      rounded:   { pad:24, bg:'#0f766e',    radius:40, border:null, shadow:'rgba(15,118,110,0.28)' },
-      shadow:    { pad:22, bg:'#ffffff',    radius:16, border:null, shadow:'rgba(0,0,0,0.72)' },
-      soft:      { pad:22, bg:'#ecfdf5',    radius:28, border:{w:1,c:'#a7f3d0'}, shadow:'rgba(15,118,110,0.12)' },
-      paper:     { pad:22, bg:'#faf7f2',    radius:8,  border:{w:1,c:'#e7e0d5'}, shadow:'rgba(28,25,23,0.12)' },
-      neon:      { pad:20, bg:'#0b1220',    radius:16, border:{w:2,c:'#67e8f9'}, shadow:'rgba(34,211,238,0.4)' },
-      gradient:  { pad:24, bg:'gradient',   radius:24, border:null, shadow:null },
-      gold:      { pad:22, bg:'#f8e7b0',    radius:16, border:{w:2,c:'#b45309'}, shadow:'rgba(180,83,9,0.28)' },
-      cosmic:    { pad:22, bg:'#111827',    radius:20, border:{w:1,c:'#475569'}, shadow:'rgba(15,23,42,0.45)' },
-      rose:      { pad:22, bg:'#fff1f2',    radius:20, border:{w:2,c:'#fda4af'}, shadow:'rgba(244,63,94,0.2)' },
-      polaroid:  { pad:18, bg:'#ffffff',    radius:6,  border:{w:1,c:'#e5e7eb'}, shadow:'rgba(0,0,0,0.35)', extraBottom:56, captionTone:'#6b7280' },
-      ticket:    { pad:22, bg:'#fffbeb',    radius:12, border:{w:2,c:'#d97706', dash:[8,6]}, shadow:'rgba(180,83,9,0.18)' },
-      glass:     { pad:22, bg:'glass',      radius:22, border:{w:1,c:'rgba(15,118,110,0.35)'}, shadow:'rgba(15,118,110,0.16)' },
-      marble:    { pad:22, bg:'marble',     radius:16, border:{w:1,c:'#94a3b8'}, shadow:'rgba(100,116,139,0.2)' },
-      film:      { pad:26, bg:'#111827',    radius:8,  border:{w:3,c:'#0f172a'}, shadow:'rgba(15,23,42,0.5)', effect:'film', sideStrip:16 },
-      badge:     { pad:28, bg:'badge',      radius:999, border:{w:4,c:'#134e4a'}, shadow:'rgba(15,118,110,0.3)' },
-      corner:    { pad:26, bg:'#ffffff',    radius:10, border:null, shadow:null, effect:'corners', cornerColor:'#0f766e' },
-      mesh:      { pad:22, bg:'#ffffff',    radius:16, border:{w:2,c:'#0f766e', dash:[2,5]}, shadow:'rgba(15,118,110,0.1)', ring:6, ringColor:'rgba(15,118,110,0.08)' },
-      ink:       { pad:22, bg:'ink',        radius:18, border:{w:1,c:'#334155'}, shadow:'rgba(2,6,23,0.5)', captionTone:'#cbd5e1' },
-      aurora:    { pad:24, bg:'aurora',     radius:20, border:null, shadow:'rgba(124,58,237,0.28)', captionTone:'#f5f3ff' },
-      stamp:     { pad:20, bg:'#ffffff',    radius:10, border:{w:3,c:'#be123c', dash:[7,5]}, shadow:null, inset:4, insetColor:'#fda4af' },
-      metal:     { pad:22, bg:'metal',      radius:14, border:{w:1,c:'#475569'}, shadow:'rgba(15,23,42,0.22)' },
-      folio:     { pad:22, bg:'#ffffff',    radius:12, border:{w:1,c:'#0f766e'}, shadow:'rgba(15,118,110,0.14)', effect:'double', doubleGap:5, doubleColor:'#99f6e4' },
-      hologram:  { pad:22, bg:'#0b1220',    radius:18, border:{w:3,c:'hologram'}, shadow:'rgba(167,139,250,0.3)', captionTone:'#e2e8f0' },
-    };
-
-    function fillFrameBg(ctx, fr, x, y, w, h, radius){
-      ctx.save();
-      roundRect(ctx, x, y, w, h, radius);
-      ctx.clip();
-      if(fr.bg === 'gradient'){
-        const g = ctx.createLinearGradient(x, y, x+w, y+h);
-        g.addColorStop(0,'#99f6e4'); g.addColorStop(0.45,'#a5f3fc'); g.addColorStop(1,'#c4b5fd');
-        ctx.fillStyle = g; ctx.fillRect(x,y,w,h);
-      } else if(fr.bg === 'aurora'){
-        const g = ctx.createLinearGradient(x, y, x+w, y+h);
-        g.addColorStop(0,'#042f2e'); g.addColorStop(0.35,'#0f766e'); g.addColorStop(0.7,'#7c3aed'); g.addColorStop(1,'#db2777');
-        ctx.fillStyle = g; ctx.fillRect(x,y,w,h);
-      } else if(fr.bg === 'glass'){
-        const g = ctx.createLinearGradient(x, y, x+w, y+h);
-        g.addColorStop(0,'#f0fdfa'); g.addColorStop(1,'#ccfbf1');
-        ctx.fillStyle = g; ctx.fillRect(x,y,w,h);
-        ctx.fillStyle = 'rgba(255,255,255,0.35)';
-        ctx.fillRect(x, y, w, h*0.45);
-      } else if(fr.bg === 'marble'){
-        const g = ctx.createLinearGradient(x, y, x+w, y+h);
-        g.addColorStop(0,'#f8fafc'); g.addColorStop(0.35,'#e2e8f0'); g.addColorStop(0.6,'#f1f5f9'); g.addColorStop(1,'#cbd5e1');
-        ctx.fillStyle = g; ctx.fillRect(x,y,w,h);
-        ctx.strokeStyle = 'rgba(148,163,184,0.45)';
-        ctx.lineWidth = 1.2;
-        for(let i=0;i<7;i++){
-          ctx.beginPath();
-          ctx.moveTo(x + w*(0.05+i*0.12), y);
-          ctx.bezierCurveTo(x+w*0.3, y+h*(0.2+i*0.08), x+w*0.7, y+h*(0.4+i*0.05), x+w, y+h*(0.15+i*0.1));
-          ctx.stroke();
-        }
-      } else if(fr.bg === 'metal'){
-        const g = ctx.createLinearGradient(x, y, x, y+h);
-        g.addColorStop(0,'#f8fafc'); g.addColorStop(0.45,'#94a3b8'); g.addColorStop(0.7,'#e2e8f0'); g.addColorStop(1,'#64748b');
-        ctx.fillStyle = g; ctx.fillRect(x,y,w,h);
-        ctx.fillStyle = 'rgba(255,255,255,0.18)';
-        for(let i=0;i<18;i++){
-          ctx.fillRect(x, y + (h/18)*i, w, 1.5);
-        }
-      } else if(fr.bg === 'ink'){
-        const g = ctx.createRadialGradient(x+w*0.3, y+h*0.2, 4, x+w*0.5, y+h*0.5, Math.max(w,h)*0.75);
-        g.addColorStop(0,'#1e293b'); g.addColorStop(1,'#020617');
-        ctx.fillStyle = g; ctx.fillRect(x,y,w,h);
-      } else if(fr.bg === 'badge'){
-        const g = ctx.createRadialGradient(x+w*0.35, y+h*0.3, 4, x+w*0.5, y+h*0.55, Math.max(w,h)*0.55);
-        g.addColorStop(0,'#ccfbf1'); g.addColorStop(1,'#0f766e');
-        ctx.fillStyle = g; ctx.fillRect(x,y,w,h);
-      } else {
-        ctx.fillStyle = fr.bg || '#ffffff';
-        ctx.fillRect(x,y,w,h);
-      }
-      ctx.restore();
-    }
-
-    function strokeFrameBorder(ctx, fr, x, y, w, h, radius){
-      if(!fr.border) return;
-      ctx.save();
-      roundRect(ctx, x, y, w, h, radius);
-      if(fr.border.c === 'hologram'){
-        const g = ctx.createLinearGradient(x, y, x+w, y+h);
-        g.addColorStop(0,'#67e8f9'); g.addColorStop(0.25,'#a78bfa'); g.addColorStop(0.5,'#fb7185'); g.addColorStop(0.75,'#fbbf24'); g.addColorStop(1,'#67e8f9');
-        ctx.strokeStyle = g;
-      } else {
-        ctx.strokeStyle = fr.border.c;
-      }
-      ctx.lineWidth = fr.border.w;
-      if(fr.border.dash) ctx.setLineDash(fr.border.dash);
-      ctx.stroke();
-      ctx.restore();
-    }
-
-    function paintFrameExtras(ctx, fr, x, y, w, h, radius){
-      if(fr.ring){
-        ctx.save();
-        roundRect(ctx, x - fr.ring, y - fr.ring, w + fr.ring*2, h + fr.ring*2, radius + 4);
-        ctx.strokeStyle = fr.ringColor || 'rgba(15,118,110,0.1)';
-        ctx.lineWidth = fr.ring;
-        ctx.stroke();
-        ctx.restore();
-      }
-      if(fr.inset){
-        ctx.save();
-        roundRect(ctx, x + fr.inset, y + fr.inset, w - fr.inset*2, h - fr.inset*2, Math.max(0, radius - 2));
-        ctx.strokeStyle = fr.insetColor || '#fda4af';
-        ctx.lineWidth = 1;
-        ctx.stroke();
-        ctx.restore();
-      }
-      if(fr.effect === 'double'){
-        ctx.save();
-        const gap = fr.doubleGap || 5;
-        roundRect(ctx, x + gap, y + gap, w - gap*2, h - gap*2, Math.max(0, radius - 2));
-        ctx.strokeStyle = fr.doubleColor || '#99f6e4';
-        ctx.lineWidth = 2;
-        ctx.stroke();
-        ctx.restore();
-      }
-      if(fr.effect === 'corners'){
-        const len = Math.max(18, Math.min(w,h) * 0.12);
-        const t = 3;
-        const c = fr.cornerColor || '#0f766e';
-        ctx.save();
-        ctx.strokeStyle = c; ctx.lineWidth = t; ctx.lineCap = 'square';
-        const pts = [
-          [x+8,y+8+len, x+8,y+8, x+8+len,y+8],
-          [x+w-8-len,y+8, x+w-8,y+8, x+w-8,y+8+len],
-          [x+8,y+h-8-len, x+8,y+h-8, x+8+len,y+h-8],
-          [x+w-8-len,y+h-8, x+w-8,y+h-8, x+w-8,y+h-8-len]
-        ];
-        pts.forEach(p=>{
-          ctx.beginPath();
-          ctx.moveTo(p[0], p[1]);
-          ctx.lineTo(p[2], p[3]);
-          ctx.lineTo(p[4], p[5]);
-          ctx.stroke();
-        });
-        ctx.restore();
-      }
-      if(fr.effect === 'film'){
-        const strip = fr.sideStrip || 16;
-        const hole = 7;
-        ctx.save();
-        ctx.fillStyle = '#0f172a';
-        ctx.fillRect(x, y, strip, h);
-        ctx.fillRect(x + w - strip, y, strip, h);
-        ctx.fillStyle = '#f8fafc';
-        for(let yy = y + 10; yy < y + h - 8; yy += hole + 6){
-          ctx.fillRect(x + 4, yy, strip - 8, hole);
-          ctx.fillRect(x + w - strip + 4, yy, strip - 8, hole);
-        }
-        ctx.restore();
-      }
-    }
-
-    async function fetchQRBlob(url){
-      // Client-side QR returns data: URLs — no CORS issues for canvas export
-      if(!url) return url;
-      if(url.startsWith('data:') || url.startsWith('blob:')) return url;
-      try{
-        const res = await fetch(url);
-        if(!res.ok) throw new Error('failed');
-        const blob = await res.blob();
-        return URL.createObjectURL(blob);
-      } catch { return url; }
-    }
-
-    function renderToCanvas(withFrame){
-      return new Promise(async (resolve, reject)=>{
-        try{
-        const urlSnap = qrUrl.value;
-        const frameSnap = frameType.value;
-        const captionSnap = caption.value;
-        const lightSnap = lightColor.value || '#ffffff';
-        if(!urlSnap){ reject('no qr'); return; }
-        const src = await fetchQRBlob(urlSnap);
-        const qrImg = new Image();
-        qrImg.onerror = ()=>reject('load error');
-        qrImg.onload = ()=>{
-          try{
-          // زیادکردنی کوالێتی ڕەندەرکردن بۆ 2 ئەوەندە (Super Sampling)
-          const scale = 2;
-          const qrW = qrImg.width * scale;
-          const qrH = qrImg.height * scale;
-
-          if(!withFrame || frameSnap === 'none'){
-            const c = document.createElement('canvas');
-            const captionH = (captionSnap ? 40 : 0) * scale;
-            c.width = qrW;
-            c.height = qrH + captionH;
-            const ctx = c.getContext('2d');
-            ctx.imageSmoothingEnabled = true;
-            ctx.imageSmoothingQuality = 'high';
-            ctx.fillStyle = lightSnap;
-            ctx.fillRect(0,0,c.width,c.height);
-            ctx.drawImage(qrImg, 0, 0, qrW, qrH);
-            finishCanvas(ctx, c, captionH, qrW, qrH, 0, 0, resolve, scale, captionSnap);
-            return;
-          }
-
-          // ── With frame ──
-          const fr = frameStyles[frameSnap] || frameStyles.modern;
-          const pad = fr.pad;
-          const sideStrip = fr.sideStrip || 0;
-          const shadowBlur = fr.shadow ? 28 : 0;
-          const shadowOff  = fr.shadow ? 12 : 0;
-          const extraBottom = fr.extraBottom || 0;
-          const captionH = captionSnap ? (extraBottom ? 0 : 40) : 0;
-          // بۆ پۆلارۆید: تێکست دەچێتە ناو فریمی خوارەوە
-          const polaroidCaption = !!(captionSnap && extraBottom);
-
-          const bw = fr.border ? fr.border.w : 0;
-          const totalW = qrW + pad*2 + bw*2 + sideStrip*2;
-          const totalH = qrH + pad*2 + bw*2 + captionH + extraBottom;
-          const canvasW = totalW + shadowBlur*2 + shadowOff + (fr.ring ? fr.ring*2 : 0);
-          const canvasH = totalH + shadowBlur*2 + shadowOff + (fr.ring ? fr.ring*2 : 0);
-
-          const c = document.createElement('canvas');
-          c.width = canvasW; c.height = canvasH;
-          const ctx = c.getContext('2d');
-          ctx.clearRect(0,0,canvasW,canvasH);
-
-          const ox = shadowBlur + (fr.ring || 0);
-          const oy = shadowBlur + (fr.ring || 0);
-          const radius = fr.radius >= 900 ? Math.min(totalW, totalH) / 2 : fr.radius;
-
-          if(fr.shadow){
-            ctx.save();
-            ctx.shadowColor = fr.shadow;
-            ctx.shadowBlur  = shadowBlur;
-            ctx.shadowOffsetX = shadowOff/2;
-            ctx.shadowOffsetY = shadowOff;
-            roundRect(ctx, ox, oy, totalW, totalH, radius);
-            ctx.fillStyle = '#ffffff';
-            ctx.fill();
-            ctx.restore();
-          }
-
-          fillFrameBg(ctx, fr, ox, oy, totalW, totalH, radius);
-          strokeFrameBorder(ctx, fr, ox, oy, totalW, totalH, radius);
-          paintFrameExtras(ctx, fr, ox, oy, totalW, totalH, radius);
-
-          const qrX = ox + pad + bw + sideStrip;
-          const qrY = oy + pad + bw;
-          // بۆ چوارچێوە تاریکەکان: پاکێتی سپی لە پشت QR
-          if(['neon','cosmic','ink','aurora','hologram','film','badge','rounded'].includes(frameSnap)){
-            ctx.save();
-            roundRect(ctx, qrX - 8, qrY - 8, qrW + 16, qrH + 16, 10);
-            ctx.fillStyle = '#ffffff';
-            ctx.fill();
-            ctx.restore();
-          }
-          ctx.drawImage(qrImg, qrX, qrY, qrW, qrH);
-
-          if(polaroidCaption){
-            ctx.save();
-            ctx.font = `bold ${Math.round(18 * scale)}px "Noto Kufi Arabic", Arial`;
-            ctx.fillStyle = fr.captionTone || '#6b7280';
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillText(captionSnap, ox + totalW/2, oy + totalH - extraBottom/2);
-            ctx.restore();
-            resolve(c);
-          } else {
-            const tone = fr.captionTone;
-            if(tone && captionSnap && captionH){
-              ctx.save();
-              ctx.font = `bold ${Math.round(18 * scale)}px "Noto Kufi Arabic", Arial`;
-              ctx.fillStyle = tone;
-              ctx.textAlign = 'center';
-              ctx.textBaseline = 'middle';
-              ctx.fillText(captionSnap, ox + totalW/2, oy + totalH - captionH/2);
-              ctx.restore();
-              resolve(c);
-            } else {
-              finishCanvas(ctx, c, captionH, totalW, totalH, ox, oy, resolve, scale, captionSnap);
-            }
-          }
-          } catch(e){ reject(e); }
-        };
-        qrImg.src = src;
-        } catch(e){ reject(e); }
-      });
-    }
-
-    function drawLogo(ctx, qrW, qrH, qrX, qrY, cb){
-      const logoImg = new Image();
-      logoImg.onload = ()=>{
-        const ratio = Math.min(32, Math.max(14, logoSize.value || 24)) / 100;
-        const lSize = Math.round(qrW * ratio);
-        const lX = qrX + (qrW - lSize)/2;
-        const lY = qrY + (qrH - lSize)/2;
-        const layer = prepareLogoLayer(logoImg, lSize);
-        ctx.shadowColor = 'rgba(255,255,255,0.9)';
-        ctx.shadowBlur = Math.max(5, lSize * 0.08);
-        ctx.drawImage(layer, lX, lY, lSize, lSize);
-        ctx.shadowBlur = 0;
-        ctx.shadowColor = 'transparent';
-        ctx.drawImage(layer, lX, lY, lSize, lSize);
-        cb();
-      };
-      logoImg.onerror = cb;
-      logoImg.src = logoDataUrl.value;
-    }
-
-    function finishCanvas(ctx, c, captionH, totalW, totalH, ox=0, oy=0, resolve, scale=1, captionText){
-      const text = captionText !== undefined ? captionText : caption.value;
-      // Caption text
-      if(text && captionH){
-        const textY = oy + totalH - captionH/2;
-        const fontSize = Math.round(18 * scale);
-        ctx.font = `bold ${fontSize}px "Noto Kufi Arabic", Arial`;
-        ctx.fillStyle = '#555555';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(text, ox + totalW/2, textY);
-      }
-      resolve(c);
-    }
-
-    function roundRect(ctx, x, y, w, h, r){
-      ctx.beginPath();
-      ctx.moveTo(x+r, y);
-      ctx.lineTo(x+w-r, y);
-      ctx.quadraticCurveTo(x+w, y, x+w, y+r);
-      ctx.lineTo(x+w, y+h-r);
-      ctx.quadraticCurveTo(x+w, y+h, x+w-r, y+h);
-      ctx.lineTo(x+r, y+h);
-      ctx.quadraticCurveTo(x, y+h, x, y+h-r);
-      ctx.lineTo(x, y+r);
-      ctx.quadraticCurveTo(x, y, x+r, y);
-      ctx.closePath();
-    }
-
-    async function downloadPNG(withFrame = true){
-      if(!qrUrl.value) return;
-      try{
-        const c = await renderToCanvas(withFrame);
-        const a = document.createElement('a');
-        a.href = c.toDataURL('image/png');
-        a.download = `qr-${tab.value}-${withFrame&&frameType.value!=='none'?'framed-':''}${Date.now()}.png`;
-        document.body.appendChild(a); a.click(); document.body.removeChild(a);
-        showToast(withFrame ? '✓ PNG بە چوارچێوە داگیرا!' : '✓ PNG بەبێ چوارچێوە داگیرا!');
-      } catch{ showToast('× هەڵە — دووبارە هەوڵ بدە'); }
-    }
-
-    async function makeSvgString(){
-      const data = lastBuilt.value || buildData();
-      if(!data) throw new Error('no data');
-      const { qr, cell, margin, count, dim } = renderQrCanvas(data);
-      const dark = darkColor.value || '#000000';
-      const light = lightColor.value || '#ffffff';
-      let paths = '';
-      for(let r = 0; r < count; r++){
-        for(let c = 0; c < count; c++){
-          if(qr.isDark(r, c)){
-            const x = (c + margin) * cell;
-            const y = (r + margin) * cell;
-            paths += `<rect x="${x}" y="${y}" width="${cell}" height="${cell}" fill="${dark}"/>`;
-          }
-        }
-      }
-      return `<?xml version="1.0" encoding="UTF-8"?><svg xmlns="http://www.w3.org/2000/svg" width="${dim}" height="${dim}" viewBox="0 0 ${dim} ${dim}" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="${light}"/>${paths}</svg>`;
-    }
-
-    function escapeXml(s){
-      return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-    }
-
-    async function downloadSVG(){
-      try{
-        const svg = await makeSvgString();
-        const fr = frameStyles[frameType.value] || frameStyles.modern;
-        const pad = (frameType.value === 'none') ? 0 : (fr.pad || 16);
-        const inner = svg.replace(/<\?xml[^>]*>/i,'').trim();
-        const vb = inner.match(/viewBox=["']0 0\s+(\d+)\s+(\d+)["']/i);
-        const qw = vb ? Number(vb[1]) : size.value;
-        const qh = vb ? Number(vb[2]) : size.value;
-        const body = inner.replace(/^<svg[^>]*>/i,'').replace(/<\/svg>\s*$/i,'');
-        const tw = qw + pad*2;
-        const th = qh + pad*2 + (caption.value ? 36 : 0);
-        const bw = fr.border ? fr.border.w : 0;
-        const captionSvg = caption.value
-          ? `<text x="${tw/2}" y="${qh + pad*2 + 22}" text-anchor="middle" font-family="Noto Kufi Arabic, Arial" font-size="16" font-weight="700" fill="#444">${escapeXml(caption.value)}</text>`
-          : '';
-        let defs = '';
-        let fill = lightColor.value || '#ffffff';
-        const svgBgMap = {
-          gradient:'url(#frg)', aurora:'url(#fra)', glass:'#ccfbf1', marble:'#e2e8f0',
-          metal:'#94a3b8', ink:'#0f172a', badge:'#0f766e'
-        };
-        if(frameType.value !== 'none'){
-          if(fr.bg === 'gradient'){
-            defs = `<defs><linearGradient id="frg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#99f6e4"/><stop offset="45%" stop-color="#a5f3fc"/><stop offset="100%" stop-color="#c4b5fd"/></linearGradient></defs>`;
-            fill = 'url(#frg)';
-          } else if(fr.bg === 'aurora'){
-            defs = `<defs><linearGradient id="fra" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#042f2e"/><stop offset="35%" stop-color="#0f766e"/><stop offset="70%" stop-color="#7c3aed"/><stop offset="100%" stop-color="#db2777"/></linearGradient></defs>`;
-            fill = 'url(#fra)';
-          } else if(svgBgMap[fr.bg]){
-            fill = svgBgMap[fr.bg];
-          } else {
-            fill = fr.bg || '#ffffff';
-          }
-        }
-        const rx = (fr.radius||0) >= 900 ? Math.min(tw, th)/2 : (fr.radius||0);
-        const dash = (fr.border && fr.border.dash) ? ` stroke-dasharray="${fr.border.dash.join(' ')}"` : '';
-        const stroke = fr.border ? (fr.border.c === 'hologram' ? '#a78bfa' : fr.border.c) : '';
-        const borderSvg = (frameType.value !== 'none' && fr.border)
-          ? `<rect x="${bw/2}" y="${bw/2}" width="${tw-bw}" height="${th-bw}" rx="${rx}" fill="none" stroke="${stroke}" stroke-width="${fr.border.w}"${dash}/>`
-          : '';
-        const framed = `<?xml version="1.0" encoding="UTF-8"?><svg xmlns="http://www.w3.org/2000/svg" width="${tw}" height="${th}" viewBox="0 0 ${tw} ${th}">${defs}<rect width="100%" height="100%" rx="${rx}" fill="${fill}"/>${borderSvg}<g transform="translate(${pad},${pad})">${body}</g>${captionSvg}</svg>`;
-        const blob = new Blob([framed], {type:'image/svg+xml;charset=utf-8'});
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = `qr-${tab.value}-framed-${Date.now()}.svg`;
-        document.body.appendChild(a); a.click(); document.body.removeChild(a);
-        URL.revokeObjectURL(a.href);
-        showToast('✓ SVG داگیرا!');
-      } catch(e){ console.error(e); showToast('× SVG داگرتن سەرکەوتوو نەبوو'); }
-    }
-
-    async function downloadSVGPlain(){
-      try{
-        const svg = await makeSvgString();
-        const blob = new Blob([svg], {type:'image/svg+xml;charset=utf-8'});
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = `qr-${tab.value}-plain-${Date.now()}.svg`;
-        document.body.appendChild(a); a.click(); document.body.removeChild(a);
-        URL.revokeObjectURL(a.href);
-        showToast('✓ SVG بەبێ چوارچێوە داگیرا!');
-      } catch(e){ console.error(e); showToast('× SVG داگرتن سەرکەوتوو نەبوو'); }
-    }
-
-    async function downloadJPG(withFrame = true){
-      if(!qrUrl.value) return;
-      try{
-        const c = await renderToCanvas(withFrame);
-        // JPG needs white bg
-        const c2 = document.createElement('canvas');
-        c2.width = c.width; c2.height = c.height;
-        const ctx2 = c2.getContext('2d');
-        ctx2.fillStyle = '#ffffff';
-        ctx2.fillRect(0,0,c2.width,c2.height);
-        ctx2.drawImage(c,0,0);
-        const a = document.createElement('a');
-        a.href = c2.toDataURL('image/jpeg', 0.95);
-        a.download = `qr-${tab.value}-${withFrame&&frameType.value!=='none'?'framed-':''}${Date.now()}.jpg`;
-        document.body.appendChild(a); a.click(); document.body.removeChild(a);
-        showToast(withFrame ? '✓ JPG بە چوارچێوە داگیرا!' : '✓ JPG بەبێ چوارچێوە داگیرا!');
-      } catch{ showToast('× هەڵە — دووبارە هەوڵ بدە'); }
-    }
-
-        async function copyLink(){
-      const payload = lastBuilt.value || buildData();
-      if(!payload){ showToast('هیچ ناوەڕۆکێک نییە'); return; }
-      try{ await navigator.clipboard.writeText(payload); showToast('✓ ناوەڕۆکی QR کۆپی کرا'); }
-      catch{ showToast('× کۆپی نەکرا'); }
-    }
-
-    async function copyImage(){
-      if(!qrUrl.value) return;
-      try{
-        const c = await renderToCanvas(true);
-        const blob = await new Promise(res=>c.toBlob(res, 'image/png'));
-        if(navigator.clipboard && window.ClipboardItem){
-          await navigator.clipboard.write([new ClipboardItem({'image/png': blob})]);
-          showToast('✓ وێنەی QR کۆپی کرا');
-        } else {
-          showToast('× براوزەرەکە پشتگیریی کۆپی وێنە ناکات');
-        }
-      } catch(e){
-        console.error(e);
-        showToast('× کۆپی وێنە سەرکەوتوو نەبوو');
-      }
-    }
-
-    function shareWhatsApp(){
-      const url = encodeURIComponent(qrUrl.value || '');
-      window.open(`https://api.whatsapp.com/send?text=QR کۆدم ببینە: ${url}`, '_blank');
-    }
-    function shareTelegram(){
-      const url = encodeURIComponent(qrUrl.value || '');
-      window.open(`https://t.me/share/url?url=${url}&text=QR کۆدم`, '_blank');
-    }
-    function shareTwitter(){
-      const url = encodeURIComponent(qrUrl.value || '');
-      window.open(`https://twitter.com/intent/tweet?text=QR کۆدم ببینە&url=${url}`, '_blank');
-    }
-    async function shareNative(){
-      if(!qrUrl.value) return;
-      try{
-        if(navigator.share && navigator.canShare){
-          const c = await renderToCanvas(true);
-          const blob = await new Promise(res=>c.toBlob(res, 'image/png'));
-          const file = new File([blob], `qr-${Date.now()}.png`, {type:'image/png'});
-          const payload = lastBuilt.value || buildData() || '';
-          if(navigator.canShare({ files:[file] })){
-            await navigator.share({ files:[file], title:'QR Studio', text: payload });
-            return;
-          }
-        }
-        if(navigator.share){
-          await navigator.share({ title:'QR Studio', text: lastBuilt.value || 'QR Studio Pro' });
-          return;
-        }
-      } catch(e){ if(e && e.name==='AbortError') return; }
-      copyLink();
-    }
-
-    function saveHist(data, url){
-      const lbls = {text:'تێکست',url:'بەستەر',wifi:'WiFi',vcard:'کارت',maps:'نەخشە',email:'ئیمەیڵ',sms:'SMS',phone:'تەلەفۆن'};
-      const entry = {
-        type: lbls[tab.value] || tab.value,
-        tab: tab.value,
-        label: data.length > 55 ? data.slice(0,55) + '...' : data,
-        data,
-        // Keep preview tiny so localStorage never fills up
-        url: '',
-        thumb: null,
-        dark: darkColor.value,
-        light: lightColor.value,
-        ecc: effectiveEcc(),
-        size: size.value,
-        dateKey: todayKey(),
-        date: new Date().toLocaleDateString('ku-IQ')
-      };
-      // Build a small thumb asynchronously without blocking UI
-      try{
-        const img = new Image();
-        img.onload = ()=>{
-          const c = document.createElement('canvas');
-          c.width = 64; c.height = 64;
-          c.getContext('2d').drawImage(img,0,0,64,64);
-          entry.thumb = c.toDataURL('image/png');
-          entry.url = entry.thumb;
-          // refresh stored history with thumbs
-          try{ localStorage.setItem('qr_h2', JSON.stringify(history.value)); }catch{}
-        };
-        img.src = url;
-      }catch{}
-      if(history.value[0] && history.value[0].data === entry.data && history.value[0].type === entry.type){
-        history.value[0] = Object.assign(history.value[0], entry);
-      } else {
-        history.value.unshift(entry);
-      }
-      if(history.value.length > 40) history.value.length = 40;
-      try{ localStorage.setItem('qr_h2', JSON.stringify(history.value)); } catch(e){
-        // Quota exceeded: drop oldest and retry without large urls
-        history.value = history.value.map(h=>({...h, url:h.thumb||h.url, data:h.data})).slice(0,20);
-        try{ localStorage.setItem('qr_h2', JSON.stringify(history.value)); }catch{}
-      }
-    }
-
-    function loadHistData(){
-      try{
-        const s = localStorage.getItem('qr_h2') || localStorage.getItem('qr_h');
-        if(!s) return;
-        const parsed = JSON.parse(s);
-        // Migrate/trim oversized data-URL history from older versions
-        history.value = (parsed||[]).map(h=>{
-          if(h && typeof h.url === 'string' && h.url.startsWith('data:image') && h.url.length > 5000 && !h.thumb){
-            return { ...h, url: '', thumb: null };
-          }
-          return h;
-        }).slice(0,40);
-        try{ localStorage.setItem('qr_h2', JSON.stringify(history.value)); }catch{
-          history.value = history.value.slice(0,10);
-        }
-      } catch{}
-    }
-
-    async function loadHistory(h){
-      suppressRegen = true;
-      try{
-        if(h.dark) darkColor.value = h.dark;
-        if(h.light) lightColor.value = h.light;
-        if(h.ecc) ecc.value = h.ecc;
-        if(h.size) size.value = h.size;
-        if(h.tab) tab.value = h.tab;
-        if(h.data){
-          if(h.tab === 'text') inputs.text = h.data;
-          else if(h.tab === 'url') inputs.url = h.data;
-          else if(h.tab === 'phone' && h.data.startsWith('tel:')) inputs.phone = h.data.slice(4);
-          else if(h.tab === 'wifi' || h.tab === 'vcard' || h.tab === 'maps' || h.tab === 'email' || h.tab === 'sms'){
-            // payloadی تایبەت — وەک تێکست پیشانی بدە بۆ دووبارە دروستکردن
-            tab.value = 'text';
-            inputs.text = h.data;
-          }
-          lastBuilt.value = h.data;
-        }
-      } finally {
-        suppressRegen = false;
-      }
-      if(h.data){
-        await generateQR(); // لەگەڵ لۆگۆ و پاراستنی ECC
-        showToast('✓ لە مێژوو بارکرا');
-      } else if(h.url || h.thumb){
-        qrUrl.value = h.url || h.thumb;
-        showToast('✓ لە مێژوو بارکرا');
-      }
-    }
-    function removeHistory(i){ history.value.splice(i,1); try{localStorage.setItem('qr_h2',JSON.stringify(history.value));}catch{} }
-    function clearHistory(){ history.value = []; try{localStorage.removeItem('qr_h2');}catch{} }
-
-    function getLocation(){
-      if(!navigator.geolocation){ showToast('× GPS بەردەست نییە'); return; }
-      navigator.geolocation.getCurrentPosition(p=>{
-        inputs.lat = p.coords.latitude.toFixed(6);
-        inputs.lng = p.coords.longitude.toFixed(6);
-        showToast('✓ شوێن دۆزرایەوە');
-      }, ()=>showToast('× شوێن نەدۆزرایەوە'));
-    }
-
-    // ── jsQR SCAN ──
-    async function startScan(){
-      showScanModal.value = true;
-      scanResult.value = '';
-      scanStatus.value = 'کامێرا بکەرەوە...';
-      scanning.value = false;
-      await nextTick();
-      try{
-        mediaStream = await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1280},height:{ideal:720}}});
-        if(videoEl.value){ videoEl.value.srcObject = mediaStream; }
-        videoEl.value.onloadedmetadata = ()=>{
-          scanning.value = true;
-          scanStatus.value = 'QR کۆدەکە ئامادەبکە...';
-          startJsQRScan();
-        };
-      } catch(err){
-        showToast('× کامێرا نەکرایەوە');
-        showScanModal.value = false;
-      }
-    }
-
-    function startJsQRScan(){
-      const canvas = videoCanvas.value;
-      if(!canvas) return;
-      const ctx = canvas.getContext('2d');
-      scanInterval = setInterval(()=>{
-        if(!videoEl.value || !scanning.value) return;
-        const v = videoEl.value;
-        if(v.readyState < 2) return;
-        canvas.width = v.videoWidth;
-        canvas.height = v.videoHeight;
-        ctx.drawImage(v, 0, 0);
-        try{
-          const imgData = ctx.getImageData(0,0,canvas.width,canvas.height);
-          const code = jsQR(imgData.data, imgData.width, imgData.height, {inversionAttempts:'dontInvert'});
-          if(code){
-            scanResult.value = code.data;
-            scanStatus.value = '✓ QR دۆزرایەوە!';
-            scanning.value = false;
-            clearInterval(scanInterval);
-            showToast('✓ QR کۆد دۆزرایەوە!');
-          }
-        } catch{}
-      }, 200);
-    }
-
-    function closeScan(){
-      scanning.value = false;
-      clearInterval(scanInterval);
-      if(mediaStream){ mediaStream.getTracks().forEach(t=>t.stop()); mediaStream = null; }
-      showScanModal.value = false;
-    }
-
-    async function decodeToDrawable(blob, preferHeic){
-      if(typeof createImageBitmap === 'function'){
-        try{
-          const bmp = await createImageBitmap(blob);
-          return {
-            drawable: bmp,
-            w: bmp.width,
-            h: bmp.height,
-            cleanup: ()=>{ if(bmp.close) bmp.close(); }
-          };
-        } catch(_){ /* continue */ }
-      }
-      const objUrl = URL.createObjectURL(blob);
-      try{
-        const img = await loadHtmlImage(objUrl);
-        return {
-          drawable: img,
-          w: img.naturalWidth || img.width,
-          h: img.naturalHeight || img.height,
-          cleanup: ()=> URL.revokeObjectURL(objUrl)
-        };
-      } catch(_){
-        URL.revokeObjectURL(objUrl);
-      }
-      if(preferHeic || isHeicLike(blob) || HEIC_EXT_RE.test(blob.name || '')){
-        const pngBlob = await convertHeicToPngBlob(blob);
-        return decodeToDrawable(pngBlob, false);
-      }
-      const raw = await readAsDataURL(blob);
-      const img = await loadHtmlImage(raw);
-      return { drawable: img, w: img.naturalWidth || img.width, h: img.naturalHeight || img.height, cleanup: ()=>{} };
-    }
-
-    async function scanFromFile(e){
-      const f = e.target.files && e.target.files[0];
-      e.target.value = '';
-      if(!f) return;
-      if(!isImageFile(f)){ showToast('تەنها وێنە قبوڵە (PNG / JPG / HEIC / …)'); return; }
-      try{
-        const { drawable, w, h, cleanup } = await decodeToDrawable(f, isHeicLike(f));
-        const c = scanCanvas.value || document.createElement('canvas');
-        c.width = w; c.height = h;
-        const ctx = c.getContext('2d');
-        ctx.drawImage(drawable, 0, 0);
-        cleanup();
-        const imgData = ctx.getImageData(0,0,c.width,c.height);
-        const code = jsQR(imgData.data, imgData.width, imgData.height, {inversionAttempts:'attemptBoth'});
-        if(code){
-          scanResult.value = code.data;
-          showToast('✓ QR کۆد دۆزرایەوە!');
-        } else {
-          showToast('× هیچ QR کۆدێک نەدۆزرایەوە');
-        }
-      } catch(err){
-        console.error(err);
-        showToast(isHeicLike(f)
-          ? '× وێنەی HEIC نەخوێندرایەوە — وەک JPEG پاشەکەوت بکە'
-          : '× خوێندنەوەی وێنە سەرکەوتوو نەبوو');
-      }
-    }
-
-    async function copyScanResult(){ try{await navigator.clipboard.writeText(scanResult.value); showToast('✓ کۆپی کرا');}catch{} }
-    function useScanResult(){
-      if(!scanResult.value) return;
-      inputs.text = scanResult.value;
-      tab.value = 'text';
-      closeScan();
-      showToast('✓ بەکارهێنرا — دەتوانیت QR دروست بکەیت');
-    }
-    function openScanResult(){ if(scanResult.value) window.open(scanResult.value,'_blank'); }
-
-    // ── PWA ──
-    function installPWA(){
-      if(deferredPrompt){
-        deferredPrompt.prompt();
-        deferredPrompt.userChoice.then(r=>{
-          if(r.outcome==='accepted'){
-            pwaInstalled.value=true;
-            pwaReady.value=false;
-            showToast('✓ دامەزرا!');
-          }
-        });
-        deferredPrompt = null;
-        return;
-      }
-      const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
-      if(isIOS){
-        showToast('لە Share → Add to Home Screen هەڵیبژێرە');
-      } else {
-        showToast('لە مێنیوی براوزەر «Install app» هەڵیبژێرە');
-      }
-    }
-
-    function showToast(msg){
-      const el = document.getElementById('toast');
-      el.textContent = msg; el.classList.add('show');
-      setTimeout(()=>el.classList.remove('show'), 2800);
-    }
-
-    onMounted(()=>{
-      loadHistData();
-      syncThemeColor();
-      if(isStandaloneApp()){
-        pwaInstalled.value = true;
-        pwaReady.value = false;
-        document.documentElement.classList.add('standalone');
-      }
-      nextTick(()=>{ if(urlInput.value) urlInput.value.focus(); });
-      window.addEventListener('beforeinstallprompt', e=>{
-        e.preventDefault();
-        if(isStandaloneApp()) return;
-        deferredPrompt=e;
-        pwaReady.value=true;
-      });
-      window.addEventListener('appinstalled', ()=>{ pwaInstalled.value=true; pwaReady.value=false; });
-      const mq = window.matchMedia('(display-mode: standalone)');
-      const onDisplayMode = ()=>{
-        if(isStandaloneApp()){
-          pwaInstalled.value = true;
-          pwaReady.value = false;
-          document.documentElement.classList.add('standalone');
-        }
-      };
-      if(mq.addEventListener) mq.addEventListener('change', onDisplayMode);
-      else if(mq.addListener) mq.addListener(onDisplayMode);
-    });
-    onUnmounted(()=>{ closeScan(); });
-
-    return {
-      tab, lightTheme, toggleTheme,
-      loading, error, qrUrl, lastBuilt, canGenerate,
-      inputs, size, frameType, darkColor, lightColor, ecc,
-      caption, logoDataUrl, logoSize, logoShape, logoDragging, logoFileInput, showPass, designOpen, urlInput, tabsEl, previewEl,
-      history, loadHistory, removeHistory, clearHistory,
-      showScanModal, scanResult, scanStatus, scanning,
-      videoEl, videoCanvas, scanCanvas,
-      pwaReady, pwaInstalled, installPWA,
-      selTemplate, selScheme, colorSchemes, frames, templates,
-      stats, currentTabLabel, currentFrameLabel, currentSchemeLabel,
-      contrastOk, contrastRatioText,
-      isValidUrl, looksLikeDomain, pasteUrl, prefixUrl,
-      generateQR, downloadPNG, downloadSVG, downloadSVGPlain, downloadJPG, copyLink, copyImage,
-      setTab, scrollToPreview,
-      shareWhatsApp, shareTelegram, shareTwitter, shareNative,
-      uploadLogo, onLogoDrop, pickLogo, clearLogo, resetDesign, setFrame,
-      applyScheme, markCustomColors, swapColors, invertColors, applyTemplate,
-      startScan, closeScan, scanFromFile, copyScanResult, useScanResult, openScanResult,
-      getLocation
-    };
-  }
-}).mount('#app');
-</script>
 </body>
 </html>
