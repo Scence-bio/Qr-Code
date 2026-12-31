@@ -1,5 +1,5 @@
 /* The page works without internet after the first visit. */
-const CACHE = 'qrstudio-v21';
+const CACHE = 'qrstudio-v22';
 const PAGE = [
   './', 'index.html', 'css/app.css', 'js/texts.js', 'js/qr.js', 'js/app.js', 'manifest.webmanifest',
   'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',
